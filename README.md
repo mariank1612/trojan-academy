@@ -13,7 +13,9 @@ Everything runs in your browser. There is no backend, no account and no tracking
 | 4 The Human Factor | The Inbox, A Familiar Voice, boss: The Friday Payment |
 | 5 Identity & Access | Passwords Under Attack, Proof and Permission, boss: The Borrowed Identity |
 | 6 Cryptography | Secrets and Fingerprints, Signed and Sealed, boss: The Poisoned Update |
-| 8 Web Attacks | Broken Access Control (more to come) |
+| 8 Web Attacks | Broken Access Control, The Talkative Database, A Comment That Acts, boss: Launch Day |
+| 11 Malware & Ransomware | The Uninvited Program, Locked Out, boss: The Ransom Note |
+| 13 Penetration Testing Process | Written Permission, Reading the Report, boss: Out of Bounds |
 
 The learning path shows all 22 planned modules in four tiers. Modules without levels are marked “Coming soon”.
 

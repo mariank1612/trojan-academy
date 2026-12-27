@@ -62,7 +62,7 @@ export interface OrderStep extends StepBase {
 
 export type Step = TextStep | ChoiceStep | MatchStep | OrderStep | DecisionStep | SimStep
 
-export type SimConfig = RequestBuilderConfig | DevToolsConfig | PortalConfig | AccessRuleConfig | TriageConfig | TerminalConfig | PasswordLabConfig
+export type SimConfig = RequestBuilderConfig | DevToolsConfig | PortalConfig | AccessRuleConfig | TriageConfig | TerminalConfig | PasswordLabConfig | InputLabConfig | NetworkMapConfig
 
 // --- Request builder -------------------------------------------------------
 
@@ -177,6 +177,45 @@ export interface PasswordLabConfig {
   /** `rate` is guesses per second. 0 means the password can simply be read. */
   storages: { id: string; label: string; note: string; rate: number }[]
   goals: { id: string; text: string; password: string; storage: string; explain: string }[]
+}
+
+// --- Input lab: what happens to text a visitor types ----------------------------
+
+export interface InputLabConfig {
+  kind: 'input-lab'
+  host: string
+  /** Name of the input field. */
+  field: string
+  button: string
+  resultTitle: string
+  inputs: { id: string; label: string; value: string }[]
+  versions: {
+    id: string
+    label: string
+    caption: string
+    /** `{input}` marks where the text lands. */
+    template: string
+    /** Show the input with HTML characters replaced. */
+    encode?: boolean
+    /** Output lines per input id. */
+    results: Record<string, string[]>
+  }[]
+  goals: { id: string; text: string; input: string; version: string; explain: string }[]
+}
+
+// --- Network map ------------------------------------------------------------------
+
+export interface NetworkMapConfig {
+  kind: 'network-map'
+  /** Positions in a 320 by 250 drawing. */
+  nodes: { id: string; label: string; x: number; y: number }[]
+  /** `needed` says what stops working if the connection is closed. */
+  links: { id: string; from: string; to: string; use: string; needed?: string }[]
+  start: string
+  protect: string[]
+  goal: string
+  watched: string
+  explain: string
 }
 
 // --- Levels and curriculum -------------------------------------------------

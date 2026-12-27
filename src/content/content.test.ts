@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { termsIn } from '../engine/text'
 import { PHASES } from '../engine/types'
-import { ACCESS_CASES, answerRequest, crackSeconds, duration, applyRule, goalMet, rulePasses, vulnerablePortal } from '../sims/servers'
+import { ACCESS_CASES, answerRequest, crackSeconds, duration, applyRule, goalMet, judgeNetwork, rulePasses, vulnerablePortal } from '../sims/servers'
 import { cases } from './cases'
 import { tiers } from './curriculum'
 import { glossary } from './glossary'
@@ -92,6 +92,25 @@ describe.each(levels)('level $id', (level) => {
           for (const goal of sim.goals) expect(sim.commands.map((c) => c.id)).toContain(goal.command)
           expect(unique(sim.goals.map((g) => g.command))).toBe(true)
           break
+        case 'input-lab':
+          for (const v of sim.versions) {
+            expect(v.template.split('{input}')).toHaveLength(2)
+            for (const i of sim.inputs) expect(v.results[i.id]?.length, `${v.id}/${i.id}`).toBeGreaterThan(0)
+          }
+          for (const goal of sim.goals) {
+            expect(sim.inputs.map((i) => i.id)).toContain(goal.input)
+            expect(sim.versions.map((v) => v.id)).toContain(goal.version)
+          }
+          break
+        case 'network-map': {
+          const nodes = sim.nodes.map((n) => n.id)
+          for (const l of sim.links) expect(nodes).toEqual(expect.arrayContaining([l.from, l.to]))
+          // Untouched, everything is lost. Closing all connections nobody needs is a solution.
+          expect(judgeNetwork(sim, []).lost).toEqual(sim.protect)
+          const spare = sim.links.filter((l) => !l.needed).map((l) => l.id)
+          expect(judgeNetwork(sim, spare)).toEqual({ lost: [], broken: [] })
+          break
+        }
         case 'password-lab':
           for (const goal of sim.goals) {
             expect(sim.passwords.map((p) => p.id)).toContain(goal.password)

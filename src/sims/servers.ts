@@ -2,7 +2,7 @@
  * The pretend servers behind the simulations. Pure functions on in-memory data:
  * nothing here can reach a network.
  */
-import type { AccessRuleId, PortalRecord, RequestBuilderConfig, Route } from '../engine/types'
+import type { AccessRuleId, NetworkMapConfig, PortalRecord, RequestBuilderConfig, Route } from '../engine/types'
 
 export interface SimResponse {
   status: number
@@ -89,4 +89,26 @@ export function duration(seconds: number): string {
   const [name, size] = units.find(([, s]) => seconds >= s) ?? ['second', 1]
   const count = Math.round(seconds / size)
   return `About ${count.toLocaleString('en')} ${name}${count === 1 ? '' : 's'}`
+}
+
+// --- Network map ---------------------------------------------------------------
+
+/** Everything an infection reaches over open connections. */
+export function spread(links: NetworkMapConfig['links'], closed: string[], start: string): string[] {
+  const reached = [start]
+  for (const id of reached)
+    for (const l of links) {
+      if (closed.includes(l.id)) continue
+      const next = l.from === id ? l.to : l.to === id ? l.from : undefined
+      if (next !== undefined && !reached.includes(next)) reached.push(next)
+    }
+  return reached
+}
+
+export function judgeNetwork(config: NetworkMapConfig, closed: string[]) {
+  const reached = spread(config.links, closed, config.start)
+  return {
+    lost: config.protect.filter((id) => reached.includes(id)),
+    broken: config.links.filter((l) => l.needed && closed.includes(l.id)),
+  }
 }
