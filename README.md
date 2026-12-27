@@ -1,0 +1,60 @@
+# Trojan Academy
+
+A browser game for learning to **judge** cyber attacks: how they work, how dangerous they are, and what to do first. You play the new hire on the security team of a fictional industrial company.
+
+Everything runs in your browser. There is no backend, no account and no tracking.
+
+## What is playable
+
+| Level | Topic |
+|---|---|
+| 1.1 HTTP Requests | Build requests by hand and read what the server answers |
+| 1.2 Browser Traces | Find what a website reveals, using simulated developer tools |
+| 8.1 Broken Access Control | Test a vulnerable customer portal, fix it, handle the incident |
+
+The learning path shows all 22 planned modules in four tiers. Modules without levels are marked “Coming soon”.
+
+Each level has five phases: briefing, attack, understand, defend, decide. Hints and mistakes cost points, and only your best score counts.
+
+## Run it
+
+Requires Node.js 26 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | Purpose |
+|---|---|
+| `npm test` | Engine, simulation and content tests |
+| `npm run typecheck` | Strict TypeScript check |
+| `npm run lint` | Oxlint |
+| `npm run build` | Production build in `dist/` |
+
+## How it is built
+
+Vite, React, TypeScript and Tailwind CSS.
+
+```
+src/content/   levels, glossary, sources, curriculum (data only)
+src/engine/    scoring, progress, save files (pure functions)
+src/sims/      simulations and their pretend servers
+src/screens/   pages
+src/ui/        shared components
+```
+
+**Add a level:** create a data file in `src/content/levels/` and list it in `index.ts`. The content tests check that it has all five phases, that its terms and sources exist and that it can be solved. A new kind of simulation also needs a component in `src/sims/`.
+
+## Security
+
+- The vulnerabilities are simulated. The pretend servers are functions on in-memory data and contact no real system.
+- Player input is never run as code or rendered as HTML.
+- The production build has a Content Security Policy that blocks network connections from the app.
+- Imported save files are treated as untrusted and checked field by field.
+
+Only test systems you own or have written permission to test.
+
+## Sources
+
+Levels link to the material they are based on, such as OWASP, IETF, MITRE and EU legal texts. All companies, people and data in the story are invented. Trojan Academy is not affiliated with any of the organisations it cites.
