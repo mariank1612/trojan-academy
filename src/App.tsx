@@ -1,6 +1,9 @@
 import { levels } from './content/levels'
 import { isUnlocked, totalPoints } from './engine/progress'
 import { rankFor } from './engine/scoring'
+import { cases } from './content/cases'
+import { CaseScreen } from './screens/CaseScreen'
+import { CasesScreen } from './screens/CasesScreen'
 import { GlossaryScreen } from './screens/GlossaryScreen'
 import { LevelScreen } from './screens/LevelScreen'
 import { PathScreen } from './screens/PathScreen'
@@ -11,6 +14,7 @@ import { TermTipProvider } from './ui/TermTip'
 
 const NAV = [
   { route: '', label: 'Path' },
+  { route: 'cases', label: 'Cases' },
   { route: 'skills', label: 'Skills' },
   { route: 'glossary', label: 'Cards' },
   { route: 'settings', label: 'Settings' },
@@ -28,7 +32,10 @@ export function App() {
   let screen
   if (level && isUnlocked(level, progress))
     screen = <LevelScreen key={level.id} level={level} progress={progress} setProgress={setProgress} />
-  else if (page === 'skills') screen = <SkillsScreen progress={progress} />
+  else if (page === 'cases') {
+    const attack = cases.find((c) => c.id === param)
+    screen = attack ? <CaseScreen key={attack.id} attack={attack} progress={progress} setProgress={setProgress} /> : <CasesScreen />
+  } else if (page === 'skills') screen = <SkillsScreen progress={progress} />
   else if (page === 'glossary') screen = <GlossaryScreen progress={progress} />
   else if (page === 'settings')
     screen = <SettingsScreen progress={progress} setProgress={setProgress} saved={saved} effects={effects} />

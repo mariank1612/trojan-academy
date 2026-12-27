@@ -7,7 +7,7 @@ export function GlossaryScreen({ progress }: { progress: Progress }) {
   return (
     <div className="py-10">
       <h1 className="text-3xl font-semibold">Glossary cards</h1>
-      <p className="mt-3 text-ash">{owned} of {glossary.length} collected. A card unlocks when a level explains its term.</p>
+      <p className="mt-3 text-ash">{owned} of {glossary.length} collected. A card unlocks when a level or case explains its term.</p>
       {categories.map((category) => (
         <section key={category} className="mt-10">
           <h2 className="text-lg font-semibold">{category}</h2>

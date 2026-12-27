@@ -6,7 +6,7 @@ import {
   finishLevel, hintsUsed, isUnlocked, newRun, runScore, unlockTerms, updateRun, type Progress, type Run,
 } from '../engine/progress'
 import { HINT_COST } from '../engine/scoring'
-import { termsInStep } from '../engine/text'
+import { termsIn } from '../engine/text'
 import { PHASES, type Level } from '../engine/types'
 import { Button } from '../ui/kit'
 import { Blocks, Rich } from '../ui/Rich'
@@ -29,7 +29,7 @@ export function LevelScreen({ level, progress, setProgress }: Props) {
   const change = (edit: (r: Run) => Run) => setProgress((p) => updateRun(p, level.id, edit))
 
   useEffect(() => {
-    if (step) setProgress((p) => unlockTerms(p, termsInStep(step)))
+    if (step) setProgress((p) => unlockTerms(p, termsIn(step)))
   }, [step, setProgress])
 
   // Move screen readers and the view to the new step, but leave the first page load alone.
@@ -128,7 +128,7 @@ function Result({ level, progress, score, previous, onReplay }: {
   level: Level; progress: Progress; score: number; previous: number | undefined; onReplay: () => void
 }) {
   const following = levels.find((l) => progress.best[l.id] === undefined && isUnlocked(l, progress))
-  const cards = glossary.filter((t) => level.steps.some((s) => termsInStep(s).includes(t.id)))
+  const cards = glossary.filter((t) => level.steps.some((s) => termsIn(s).includes(t.id)))
   return (
     <article className="grid gap-10 py-10 md:grid-cols-[2fr_3fr]">
       <div>

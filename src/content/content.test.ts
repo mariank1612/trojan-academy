@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { termsInStep } from '../engine/text'
+import { termsIn } from '../engine/text'
 import { PHASES } from '../engine/types'
 import { ACCESS_CASES, answerRequest, applyRule, goalMet, rulePasses, vulnerablePortal } from '../sims/servers'
+import { cases } from './cases'
 import { tiers } from './curriculum'
 import { glossary } from './glossary'
 import { levels } from './levels'
@@ -19,6 +20,7 @@ it('has 22 modules, and levels only use known modules and earlier levels', () =>
   })
   expect(unique(levels.map((l) => l.id))).toBe(true)
   expect(unique(glossary.map((t) => t.id))).toBe(true)
+  expect(unique(cases.map((c) => c.id))).toBe(true)
 })
 
 describe.each(levels)('level $id', (level) => {
@@ -31,7 +33,7 @@ describe.each(levels)('level $id', (level) => {
 
   it('refers only to existing glossary terms and sources', () => {
     const terms = glossary.map((t) => t.id)
-    for (const step of level.steps) for (const id of termsInStep(step)) expect(terms).toContain(id)
+    for (const step of level.steps) for (const id of termsIn(step)) expect(terms).toContain(id)
     expect(level.sources.length).toBeGreaterThan(0)
     for (const id of level.sources) expect(sources.map((s) => s.id)).toContain(id)
   })
@@ -65,6 +67,28 @@ describe.each(levels)('level $id', (level) => {
           expect(sim.options.filter((o) => rulePasses(o.id))).toHaveLength(1)
       }
     }
+  })
+})
+
+describe.each(cases)('case $id', (attack) => {
+  const claims = [...attack.attack, ...attack.response, ...attack.ransom.claims]
+  const statements = [...claims, ...attack.timeline, ...attack.damage, ...attack.better]
+
+  it('backs every statement with a listed source, and uses every source', () => {
+    const known = attack.sources.map((s) => s.id)
+    for (const statement of statements) {
+      expect(statement.sources.length).toBeGreaterThan(0)
+      for (const id of statement.sources) expect(known).toContain(id)
+    }
+    const used = new Set(statements.flatMap((s) => s.sources))
+    expect(known.filter((id) => !used.has(id))).toEqual([])
+    expect(unique(known)).toBe(true)
+    for (const s of attack.sources) expect(s.url).toMatch(/^https:\/\//)
+  })
+
+  it('refers only to existing glossary terms and levels', () => {
+    for (const id of termsIn(attack)) expect(glossary.map((t) => t.id)).toContain(id)
+    for (const { id } of attack.levels) expect(levels.map((l) => l.id)).toContain(id)
   })
 })
 

@@ -164,7 +164,7 @@ export interface Tier {
 export interface Term {
   id: string
   name: string
-  category: 'Web basics' | 'Browser' | 'Access' | 'Risk'
+  category: 'Web basics' | 'Browser' | 'Access' | 'Attacks' | 'Defense' | 'Risk'
   text: string
 }
 
@@ -172,4 +172,39 @@ export interface Source {
   id: string
   label: string
   url: string
+}
+
+// --- Real-world cases --------------------------------------------------------
+
+/**
+ * A statement about a real attack. `sources` are ids from the case's own source list.
+ * `reported` marks press reports or statements by individuals that nobody responsible has confirmed.
+ */
+export interface Claim {
+  text: string
+  sources: string[]
+  reported?: boolean
+}
+
+export type RansomStatus = 'paid' | 'not-paid' | 'unknown' | 'not-applicable'
+
+export interface AttackCase {
+  id: string
+  name: string
+  year: number
+  sector: string
+  attackType: string
+  summary: string
+  /** The one figure shown in the overview. Always says whose loss it is. */
+  headlineCost: { amount: string; meaning: string }
+  ransom: { status: RansomStatus; claims: Claim[] }
+  timeline: { date: string; text: string; sources: string[] }[]
+  attack: Claim[]
+  damage: { amount: string; meaning: string; origin: string; sources: string[] }[]
+  /** Our own judgement in hindsight, backed by general guidance. */
+  better: { title: string; text: string; sources: string[] }[]
+  response: Claim[]
+  lesson: string
+  levels: { id: string; why: string }[]
+  sources: { id: string; label: string; url: string }[]
 }

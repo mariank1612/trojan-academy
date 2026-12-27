@@ -1,5 +1,3 @@
-import type { Step } from './types'
-
 export type Inline =
   | { kind: 'text'; text: string }
   | { kind: 'code'; text: string }
@@ -21,8 +19,8 @@ export function parseInline(source: string): Inline[] {
   return parts
 }
 
-/** Glossary terms a step introduces, read from its own text so the two can never disagree. */
-export function termsInStep(step: Step): string[] {
-  const text = JSON.stringify(step)
+/** Glossary terms a step or case introduces, read from its own text so the two can never disagree. */
+export function termsIn(content: object): string[] {
+  const text = JSON.stringify(content)
   return [...new Set([...text.matchAll(/\[\[([a-z0-9-]+)\|/g)].flatMap((m) => (m[1] ? [m[1]] : [])))]
 }

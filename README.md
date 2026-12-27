@@ -32,6 +32,10 @@ npm run dev
 | `npm run lint` | Oxlint |
 | `npm run build` | Production build in `dist/` |
 
+## Real attacks
+
+The Cases section covers real incidents: type of attack, damage, response, ransom and what would have helped. Every statement links to its source. Unconfirmed reports and our own judgement are marked as such.
+
 ## Your progress
 
 The game saves to your browser's local storage after every step. No database is needed. Browsers keep saves per address, so always open the game at the same one (`http://localhost:5173` by default). Under Settings you can save your progress to a file and load it again.
@@ -41,7 +45,7 @@ The game saves to your browser's local storage after every step. No database is 
 Vite, React, TypeScript and Tailwind CSS.
 
 ```
-src/content/   levels, glossary, sources, curriculum (data only)
+src/content/   levels, cases, glossary, sources, curriculum (data only)
 src/engine/    scoring, progress, save files (pure functions)
 src/sims/      simulations and their pretend servers
 src/screens/   pages
@@ -61,4 +65,4 @@ Only test systems you own or have written permission to test.
 
 ## Sources
 
-Levels link to the material they are based on, such as OWASP, IETF, MITRE and EU legal texts. All companies, people and data in the story are invented. Trojan Academy is not affiliated with any of the organisations it cites.
+Levels link to the material they are based on, such as OWASP, IETF, MITRE and EU legal texts. All companies, people and data in the levels are invented. The Cases section is about real events. Trojan Academy is not affiliated with any of the organisations it cites.
