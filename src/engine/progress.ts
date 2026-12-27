@@ -1,5 +1,5 @@
-import { levelScore, MAX_SCORE, MIN_SCORE } from './scoring'
-import type { Level } from './types'
+import { levelScore, MAX_SCORE, MIN_SCORE, QUIZ_POINTS } from './scoring'
+import type { AttackCase, Level } from './types'
 
 /** An unfinished attempt at a level. */
 export interface Run {
@@ -16,14 +16,31 @@ export interface Progress {
   best: Record<string, number>
   terms: string[]
   runs: Record<string, Run>
+  /** Chosen option per question, per case. Each question is answered once. */
+  answers: Record<string, Record<string, string>>
 }
 
-export const emptyProgress = (): Progress => ({ version: 1, best: {}, terms: [], runs: {} })
+export const emptyProgress = (): Progress => ({ version: 1, best: {}, terms: [], runs: {}, answers: {} })
 export const newRun = (): Run => ({ step: 0, solved: [], hints: {}, mistakes: 0 })
 
 export const hintsUsed = (run: Run): number => Object.values(run.hints).reduce((sum, n) => sum + n, 0)
 export const runScore = (run: Run): number => levelScore(hintsUsed(run), run.mistakes)
-export const totalPoints = (p: Progress): number => Object.values(p.best).reduce((sum, n) => sum + n, 0)
+
+export const isCaseSolved = (attack: AttackCase, p: Progress): boolean =>
+  attack.quiz.every((q) => p.answers[attack.id]?.[q.id] !== undefined)
+
+export const casePoints = (attack: AttackCase, p: Progress): number =>
+  attack.quiz.filter((q) => q.options.some((o) => o.correct && o.id === p.answers[attack.id]?.[q.id])).length * QUIZ_POINTS
+
+export const totalPoints = (p: Progress, cases: AttackCase[]): number =>
+  Object.values(p.best).reduce((sum, n) => sum + n, 0) + cases.reduce((sum, c) => sum + casePoints(c, p), 0)
+
+/** The first answer counts. Later ones are ignored, because the solution is known by then. */
+export function answerQuiz(p: Progress, caseId: string, questionId: string, optionId: string): Progress {
+  const own = p.answers[caseId] ?? {}
+  if (own[questionId] !== undefined) return p
+  return { ...p, answers: { ...p.answers, [caseId]: { ...own, [questionId]: optionId } } }
+}
 
 export const isUnlocked = (level: Level, p: Progress): boolean =>
   level.requires.every((id) => p.best[id] !== undefined)
@@ -81,7 +98,7 @@ function readRun(raw: unknown, level: Level): Run | undefined {
 }
 
 /** Returns undefined if the text is not a Trojan Academy save. */
-export function readProgress(text: string, levels: Level[], termIds: string[]): Progress | undefined {
+export function readProgress(text: string, levels: Level[], termIds: string[], cases: AttackCase[]): Progress | undefined {
   if (text.length > MAX_IMPORT_BYTES) return undefined
   let raw: unknown
   try {
@@ -94,12 +111,23 @@ export function readProgress(text: string, levels: Level[], termIds: string[]): 
   const best = own(raw, 'best') as Record<string, unknown>
   const runs = own(raw, 'runs')
   const terms = own(raw, 'terms')
+  const answers = own(raw, 'answers')
   const result = emptyProgress()
   for (const level of levels) {
     const score = wholeNumber(own(best, level.id), MIN_SCORE, MAX_SCORE)
     if (score !== undefined) result.best[level.id] = score
     const run = isObject(runs) ? readRun(own(runs, level.id), level) : undefined
     if (run) result.runs[level.id] = run
+  }
+  for (const attack of cases) {
+    const chosen = isObject(answers) ? own(answers, attack.id) : undefined
+    if (!isObject(chosen)) continue
+    const known: Record<string, string> = {}
+    for (const q of attack.quiz) {
+      const option = q.options.find((o) => o.id === own(chosen, q.id))
+      if (option) known[q.id] = option.id
+    }
+    if (Object.keys(known).length) result.answers[attack.id] = known
   }
   result.terms = termIds.filter((id) => Array.isArray(terms) && terms.includes(id))
   return result

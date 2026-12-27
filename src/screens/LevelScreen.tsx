@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { cases } from '../content/cases'
 import { glossary } from '../content/glossary'
 import { levels } from '../content/levels'
 import { sources } from '../content/sources'
 import {
-  finishLevel, hintsUsed, isUnlocked, newRun, runScore, unlockTerms, updateRun, type Progress, type Run,
+  finishLevel, hintsUsed, isUnlocked, newRun, runScore, totalPoints, unlockTerms, updateRun, type Progress, type Run,
 } from '../engine/progress'
-import { HINT_COST } from '../engine/scoring'
+import { HINT_COST, MAX_SCORE, standingFor } from '../engine/scoring'
 import { termsIn } from '../engine/text'
 import { PHASES, type Level } from '../engine/types'
 import { Button } from '../ui/kit'
+import { RankUp } from '../ui/RankBadge'
 import { Blocks, Rich } from '../ui/Rich'
 import { downloadSave } from '../ui/storage'
 import { StepBody } from './StepBody'
@@ -20,7 +22,7 @@ interface Props {
 }
 
 export function LevelScreen({ level, progress, setProgress }: Props) {
-  const [result, setResult] = useState<{ score: number; previous: number | undefined }>()
+  const [result, setResult] = useState<{ score: number; previous: number | undefined; pointsBefore: number }>()
   const heading = useRef<HTMLHeadingElement>(null)
   const firstRender = useRef(true)
 
@@ -61,7 +63,7 @@ export function LevelScreen({ level, progress, setProgress }: Props) {
       solved: r.solved.includes(step.id) ? r.solved : [...r.solved, step.id],
       step: isLast ? r.step : r.step + 1,
     })
-    if (isLast) setResult({ score: runScore(run), previous: progress.best[level.id] })
+    if (isLast) setResult({ score: runScore(run), previous: progress.best[level.id], pointsBefore: totalPoints(progress, cases) })
     setProgress((p) => {
       const updated = updateRun(p, level.id, markDone)
       return isLast ? finishLevel(updated, level.id) : updated
@@ -82,7 +84,7 @@ export function LevelScreen({ level, progress, setProgress }: Props) {
           return (
             <li
               key={phase} aria-current={current ? 'step' : undefined}
-              className={`border-t-2 pt-1 font-mono text-[11px] sm:text-xs ${current ? 'border-signal text-bone' : done ? 'border-bone text-ash' : 'border-line text-ash'}`}
+              className={`border-t-2 pt-1 font-mono text-[11px] sm:text-xs ${current ? 'border-signal text-bone' : done ? 'border-done text-done' : 'border-line text-ash'}`}
             >
               {phase}
             </li>
@@ -124,19 +126,24 @@ export function LevelScreen({ level, progress, setProgress }: Props) {
   )
 }
 
-function Result({ level, progress, score, previous, onReplay }: {
-  level: Level; progress: Progress; score: number; previous: number | undefined; onReplay: () => void
+function Result({ level, progress, score, previous, pointsBefore, onReplay }: {
+  level: Level; progress: Progress; score: number; previous: number | undefined; pointsBefore: number; onReplay: () => void
 }) {
   const following = levels.find((l) => progress.best[l.id] === undefined && isUnlocked(l, progress))
+  const points = totalPoints(progress, cases)
   const cards = glossary.filter((t) => level.steps.some((s) => termsIn(s).includes(t.id)))
   return (
     <article className="grid gap-10 py-10 md:grid-cols-[2fr_3fr]">
       <div>
         <p className="font-mono text-sm text-ash">{level.id} {level.title}</p>
-        <h1 className="glitch mt-2 text-6xl font-semibold">{score}<span className="text-2xl text-ash">/100</span></h1>
-        <p className="mt-4 text-ash">
-          {previous === undefined ? 'Level finished.' : score > previous ? `Better than your old best of ${previous}.` : `Your best stays at ${previous}.`}
+        <h1 className="glitch mt-2 text-6xl font-semibold text-done">{score}<span className="text-2xl text-ash">/{MAX_SCORE}</span></h1>
+        <p className="mt-4 font-mono text-sm text-done">
+          {score === MAX_SCORE ? '★ Perfect run' : '✓ Level finished'}{points > pointsBefore && `, +${points - pointsBefore} pts`}
         </p>
+        <p className="mt-2 text-ash">
+          {previous === undefined ? 'Your first result here.' : score > previous ? `Better than your old best of ${previous}.` : `Your best stays at ${previous}.`}
+        </p>
+        <div className="mt-6"><RankUp before={standingFor(pointsBefore)} after={standingFor(points)} /></div>
         <div className="mt-8 flex flex-col items-start gap-3">
           {following && (
             <a href={`#/level/${following.id}`} className="inline-flex min-h-12 items-center bg-signal px-5 font-mono text-sm font-semibold text-ink hover:bg-bone">

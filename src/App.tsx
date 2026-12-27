@@ -1,6 +1,6 @@
 import { levels } from './content/levels'
 import { isUnlocked, totalPoints } from './engine/progress'
-import { rankFor } from './engine/scoring'
+import { standingFor } from './engine/scoring'
 import { cases } from './content/cases'
 import { CaseScreen } from './screens/CaseScreen'
 import { CasesScreen } from './screens/CasesScreen'
@@ -10,6 +10,7 @@ import { PathScreen } from './screens/PathScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { SkillsScreen } from './screens/SkillsScreen'
 import { useEffects, useHashRoute, useProgress } from './ui/storage'
+import { RankBadge, tierName } from './ui/RankBadge'
 import { TermTipProvider } from './ui/TermTip'
 
 const NAV = [
@@ -27,14 +28,15 @@ export function App() {
 
   const [page, param] = route.split('/')
   const level = page === 'level' ? levels.find((l) => l.id === param) : undefined
-  const points = totalPoints(progress)
+  const points = totalPoints(progress, cases)
+  const standing = standingFor(points)
 
   let screen
   if (level && isUnlocked(level, progress))
     screen = <LevelScreen key={level.id} level={level} progress={progress} setProgress={setProgress} />
   else if (page === 'cases') {
     const attack = cases.find((c) => c.id === param)
-    screen = attack ? <CaseScreen key={attack.id} attack={attack} progress={progress} setProgress={setProgress} /> : <CasesScreen />
+    screen = attack ? <CaseScreen key={attack.id} attack={attack} progress={progress} setProgress={setProgress} /> : <CasesScreen progress={progress} />
   } else if (page === 'skills') screen = <SkillsScreen progress={progress} />
   else if (page === 'glossary') screen = <GlossaryScreen progress={progress} />
   else if (page === 'settings')
@@ -48,7 +50,14 @@ export function App() {
           <a href="#/" className="flex min-h-11 items-center font-mono text-sm font-semibold">
             <span aria-hidden="true" className="mr-2 text-signal">&gt;_</span>Trojan Academy
           </a>
-          <p className="font-mono text-xs text-ash"><span className="hidden sm:inline">{rankFor(points).name} / </span>{points} pts, {saved ? 'saved' : 'not saved'}</p>
+          <a href="#/skills" className="flex min-h-11 items-center gap-2.5 font-mono text-xs text-ash hover:text-bone">
+            <RankBadge tier={standing.rank.tier} progress={standing.progress} className="size-9" />
+            <span className="sr-only">Rank: {standing.rank.name}, {tierName(standing.rank.tier)}. </span>
+            <span>
+              <span aria-hidden="true" className="block font-semibold text-bone">{standing.rank.tier}</span>
+              {points} pts, {saved ? 'saved' : 'not saved'}
+            </span>
+          </a>
           <nav aria-label="Main" className="-mx-2 flex w-full sm:mx-0 sm:w-auto">
             {NAV.map((item) => {
               const current = (level ? '' : (page ?? '')) === item.route

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
-  emptyProgress, finishLevel, isUnlocked, MAX_IMPORT_BYTES, newRun, readProgress, runScore, totalPoints,
+  answerQuiz, casePoints, emptyProgress, finishLevel, isCaseSolved, isUnlocked, MAX_IMPORT_BYTES, newRun, readProgress, runScore, totalPoints,
   unlockTerms, updateRun,
 } from './progress'
-import { levelScore, rankFor } from './scoring'
+import { levelScore, RANKS, standingFor } from './scoring'
 import { parseInline } from './text'
-import type { Level } from './types'
+import type { AttackCase, Level } from './types'
 
 const level = (id: string, requires: string[] = []): Level => ({
   id, requires, moduleId: 1, title: id, summary: '', minutes: 10, takeaways: [], sources: [], practice: [],
@@ -15,7 +15,12 @@ const level = (id: string, requires: string[] = []): Level => ({
   ],
 })
 const levels = [level('1.1'), level('1.2', ['1.1'])]
-const read = (value: unknown) => readProgress(JSON.stringify(value), levels, ['http', 'dns'])
+const question = (id: string) => ({
+  id, prompt: '', explain: { text: '', sources: [] },
+  options: [{ id: 'yes', text: '', correct: true }, { id: 'no', text: '', correct: false }],
+})
+const attack = { id: 'c', quiz: [question('q1'), question('q2')] } as unknown as AttackCase
+const read = (value: unknown) => readProgress(JSON.stringify(value), levels, ['http', 'dns'], [attack])
 
 describe('scoring', () => {
   it('charges hints and mistakes and never drops below the minimum', () => {
@@ -24,19 +29,28 @@ describe('scoring', () => {
     expect(levelScore(9, 99)).toBe(40)
   })
   it('names the rank and the distance to the next one', () => {
-    expect(rankFor(0)).toEqual({ name: 'New Hire', next: { name: 'Trainee Analyst', missing: 100 } })
-    expect(rankFor(100).name).toBe('Trainee Analyst')
-    expect(rankFor(999_999).next).toBeUndefined()
+    expect(standingFor(0)).toEqual({ rank: RANKS[0], next: { rank: RANKS[1], missing: 100 }, progress: 0 })
+    expect(standingFor(175)).toMatchObject({ rank: { tier: 'Silver' }, progress: 0.5 })
+    expect(standingFor(999_999)).toEqual({ rank: RANKS.at(-1), progress: 1 })
   })
 })
 
 describe('progress', () => {
   it('keeps the best result when a level is replayed', () => {
     let p = finishLevel(updateRun(emptyProgress(), '1.1', (r) => r), '1.1')
-    expect(totalPoints(p)).toBe(100)
+    expect(totalPoints(p, [])).toBe(100)
     p = finishLevel(updateRun(p, '1.1', (r) => ({ ...r, mistakes: 5 })), '1.1')
-    expect(totalPoints(p)).toBe(100)
+    expect(totalPoints(p, [])).toBe(100)
     expect(p.runs).toEqual({})
+  })
+  it('counts only the first answer to a quiz question', () => {
+    let p = answerQuiz(emptyProgress(), 'c', 'q1', 'no')
+    p = answerQuiz(p, 'c', 'q1', 'yes')
+    expect(casePoints(attack, p)).toBe(0)
+    expect(isCaseSolved(attack, p)).toBe(false)
+    p = answerQuiz(p, 'c', 'q2', 'yes')
+    expect(totalPoints(p, [attack])).toBe(10)
+    expect(isCaseSolved(attack, p)).toBe(true)
   })
   it('unlocks a level only after its requirements', () => {
     expect(isUnlocked(levels[1]!, emptyProgress())).toBe(false)
@@ -55,28 +69,34 @@ describe('reading saves', () => {
     const p = {
       version: 1 as const, best: { '1.1': 85 }, terms: ['http'],
       runs: { '1.2': { step: 1, solved: ['a'], hints: { a: 1 }, mistakes: 2 } },
+      answers: { c: { q1: 'no' } },
     }
     expect(read(p)).toEqual(p)
   })
+  it('still reads saves from before the quizzes', () => {
+    expect(read({ version: 1, best: { '1.1': 85 }, terms: [], runs: {} })).toEqual({ ...emptyProgress(), best: { '1.1': 85 } })
+  })
   it('rejects damaged, foreign and oversized files', () => {
-    expect(readProgress('{oops', levels, [])).toBeUndefined()
+    expect(readProgress('{oops', levels, [], [])).toBeUndefined()
     for (const bad of [null, [], 'x', {}, { version: 2, best: {} }, { version: 1, best: [] }]) {
       expect(read(bad)).toBeUndefined()
     }
-    expect(readProgress(' '.repeat(MAX_IMPORT_BYTES + 1), levels, [])).toBeUndefined()
+    expect(readProgress(' '.repeat(MAX_IMPORT_BYTES + 1), levels, [], [])).toBeUndefined()
   })
   it('drops unknown ids and limits manipulated numbers', () => {
     const p = read({
       version: 1, best: { '1.1': 99999, '1.2': 'many', '9.9': 100 }, terms: ['http', '<script>', 7],
       runs: { '1.1': { step: 500, solved: ['zzz'], hints: { a: 50, b: 3 }, mistakes: -4 }, '1.2': 'x' },
+      answers: { c: { q1: 'hack', q2: 'yes', q9: 'yes' }, x: { q1: 'yes' } },
     })
     expect(p).toEqual({
       version: 1, best: { '1.1': 100 }, terms: ['http'],
       runs: { '1.1': { step: 0, solved: [], hints: { a: 2 }, mistakes: 0 } },
+      answers: { c: { q2: 'yes' } },
     })
   })
   it('ignores prototype tricks', () => {
-    const p = readProgress('{"version":1,"best":{"__proto__":{"1.1":100}}}', levels, [])
+    const p = readProgress('{"version":1,"best":{"__proto__":{"1.1":100}}}', levels, [], [])
     expect(p?.best).toEqual({})
     expect(({} as Record<string, unknown>)['1.1']).toBeUndefined()
   })

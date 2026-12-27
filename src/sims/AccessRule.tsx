@@ -46,7 +46,7 @@ export function AccessRule({ config, solved, onSolve, onMistake }: { config: Acc
                   const ok = (status === 200) === c.allowed
                   return (
                     <li key={c.who} className="grid grid-cols-[1.25rem_1fr] gap-x-2 px-3 py-2 text-[15px]">
-                      <span className={`font-mono ${ok ? '' : 'text-signal'}`}>{ok ? '✓' : '✕'}</span>
+                      <span className={`font-mono ${ok ? 'text-done' : 'text-signal'}`}>{ok ? '✓' : '✕'}</span>
                       <span>
                         {c.who}
                         <span className="block font-mono text-xs text-ash">

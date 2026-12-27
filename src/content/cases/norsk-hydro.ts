@@ -6,6 +6,42 @@ export const norskHydro: AttackCase = {
   year: 2019,
   sector: 'Aluminium producer, Norway',
   attackType: 'Ransomware',
+  briefing: 'December 2018. An employee of a large aluminium producer opens an email attachment. It seems to come from a customer they know. Days later, antivirus software finds malware on the computer.',
+  quiz: [
+    {
+      id: 'first-alarm',
+      prompt: 'You are on the security team and see this antivirus alert. What is the best next step?',
+      options: [
+        { id: 'delete', correct: false, text: 'Delete the infected file, note the alert and close the ticket' },
+        { id: 'remind', correct: false, text: 'Remind all staff not to open unexpected attachments' },
+        { id: 'investigate', correct: true, text: 'Treat it as a break-in and look for what else the malware did' },
+        { id: 'wait', correct: false, text: 'Watch the computer and act if a second alert follows' },
+      ],
+      explain: { text: 'The malware had been there for days, so the attackers already had a foothold. Deleting one file does not remove them. About three months later, they used that access to hit the whole company.', sources: ['microsoft'] },
+    },
+    {
+      id: 'pay',
+      prompt: 'Three months later, files across the whole company are locked and the attackers want money. What did management decide?',
+      options: [
+        { id: 'pay-quiet', correct: false, text: 'Pay quickly and keep the incident out of the news' },
+        { id: 'no-pay', correct: true, text: 'Refuse to pay and rebuild the systems from backups' },
+        { id: 'negotiate', correct: false, text: 'Negotiate for weeks to bring the price down' },
+        { id: 'pay-after', correct: false, text: 'Pay, but only after the police agreed' },
+      ],
+      explain: { text: 'They decided against paying in the first emergency meeting. A payment would not rebuild the systems, and the attackers might still have been inside.', sources: ['microsoft', 'hydro'] },
+    },
+    {
+      id: 'keep-going',
+      prompt: 'Some plants kept producing without their computers. What made that possible?',
+      options: [
+        { id: 'second-site', correct: false, text: 'A second data centre took over within minutes' },
+        { id: 'tool', correct: false, text: 'The police supplied a tool that unlocked the files' },
+        { id: 'cloud', correct: false, text: 'Production was controlled from a rented cloud service' },
+        { id: 'manual', correct: true, text: 'People who still knew how to run the plants by hand' },
+      ],
+      explain: { text: 'Retired employees came back to help, because they knew the old paper system. Knowing how to work without computers is part of being prepared.', sources: ['microsoft'] },
+    },
+  ],
   summary: 'Factories went back to pen and paper. The company refused to pay and told the public almost everything.',
   headlineCost: { amount: 'about NOK 800 million', meaning: 'total cost, company estimate' },
   ransom: {

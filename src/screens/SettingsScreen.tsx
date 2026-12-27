@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { cases } from '../content/cases'
 import { emptyProgress, MAX_IMPORT_BYTES, totalPoints, type Progress } from '../engine/progress'
 import { Button, Feedback } from '../ui/kit'
 import { downloadSave, parseSave, type EffectsChoice } from '../ui/storage'
@@ -74,8 +75,8 @@ export function SettingsScreen({ progress, setProgress, saved, effects }: Props)
             <div className="border border-signal p-4">
               <p>
                 {pending.kind === 'reset'
-                  ? `This deletes your ${totalPoints(progress)} points, cards and unfinished levels. Save a file first if you want to keep them.`
-                  : `This replaces your current ${totalPoints(progress)} points with the ${totalPoints(pending.next)} points in the file.`}
+                  ? `This deletes your ${totalPoints(progress, cases)} points, cards and unfinished levels. Save a file first if you want to keep them.`
+                  : `This replaces your current ${totalPoints(progress, cases)} points with the ${totalPoints(pending.next, cases)} points in the file.`}
               </p>
               <div className="mt-4 flex gap-2">
                 <Button tone="primary" onClick={confirm}>{pending.kind === 'reset' ? 'Delete progress' : 'Replace progress'}</Button>

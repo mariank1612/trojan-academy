@@ -51,9 +51,9 @@ function Choice({ step, solved, onSolve, onMistake }: { step: ChoiceStep } & Pla
             <button
               key={o.id} type="button" disabled={done || wasTried}
               onClick={() => { setTried([...tried, o.id]); if (o.correct) onSolve(); else onMistake() }}
-              className={`${OPTION} ${wasTried ? (o.correct ? 'border-bone' : 'border-signal text-ash') : 'border-edge enabled:hover:border-bone disabled:border-line disabled:text-ash'}`}
+              className={`${OPTION} ${wasTried ? (o.correct ? 'border-done bg-done/10' : 'border-signal text-ash') : 'border-edge enabled:hover:border-bone disabled:border-line disabled:text-ash'}`}
             >
-              {wasTried && <span className="mr-2 font-mono">{o.correct ? '✓' : '✕'}</span>}{o.text}
+              {wasTried && <span className={`mr-2 font-mono ${o.correct ? 'text-done' : 'text-signal'}`}>{o.correct ? '✓' : '✕'}</span>}{o.text}
             </button>
           )
         })}
@@ -93,8 +93,8 @@ function Match({ step, solved, onSolve, onMistake }: { step: MatchStep } & PlayP
   }
 
   const look = (done: boolean, active: boolean) =>
-    `${OPTION} ${done ? 'border-line text-ash' : active ? 'border-signal bg-raised' : 'border-edge enabled:hover:border-bone'}`
-  const number = (id: string) => (matched.includes(id) ? <span className="mr-2 font-mono text-bone">✓{matched.indexOf(id) + 1}</span> : null)
+    `${OPTION} ${done ? 'border-done/50 text-ash' : active ? 'border-signal bg-raised' : 'border-edge enabled:hover:border-bone'}`
+  const number = (id: string) => (matched.includes(id) ? <span className="mr-2 font-mono text-done">✓{matched.indexOf(id) + 1}</span> : null)
 
   return (
     <div className="space-y-4">

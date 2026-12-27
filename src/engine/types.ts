@@ -188,12 +188,24 @@ export interface Claim {
 
 export type RansomStatus = 'paid' | 'not-paid' | 'unknown' | 'not-applicable'
 
+/** Asked before the case is revealed. The player sees `briefing` and earlier answers, nothing else. */
+export interface QuizQuestion {
+  id: string
+  prompt: string
+  options: { id: string; text: string; correct: boolean }[]
+  /** Shown after any answer. */
+  explain: Claim
+}
+
 export interface AttackCase {
   id: string
   name: string
   year: number
   sector: string
   attackType: string
+  /** Shown before the quiz is done, so it must not give answers away. */
+  briefing: string
+  quiz: QuizQuestion[]
   summary: string
   /** The one figure shown in the overview. Always says whose loss it is. */
   headlineCost: { amount: string; meaning: string }

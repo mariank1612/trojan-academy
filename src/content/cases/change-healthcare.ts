@@ -6,6 +6,42 @@ export const changeHealthcare: AttackCase = {
   year: 2024,
   sector: 'Medical payments, USA',
   attackType: 'Ransomware and data theft',
+  briefing: 'February 2024. A company handles a large part of all medical payments in the USA. Criminals have a stolen username and password for its portal for remote work.',
+  quiz: [
+    {
+      id: 'stop',
+      prompt: 'The criminals are at the login page with a valid password. Which measure would most likely have stopped them here?',
+      options: [
+        { id: 'mfa', correct: true, text: 'A second proof at login, such as a code or a security key' },
+        { id: 'backup', correct: false, text: 'Backups that are stored apart from the network' },
+        { id: 'antivirus', correct: false, text: 'Newer antivirus software on all office computers' },
+        { id: 'encryption', correct: false, text: 'An encrypted connection between browser and portal' },
+      ],
+      explain: { text: 'The portal asked for a password only. With [[mfa|multi-factor authentication]], the stolen password alone would most likely not have been enough. Backups matter too, but they help after the attack, not at the door.', sources: ['house'] },
+    },
+    {
+      id: 'after-payment',
+      prompt: 'The company paid 22 million dollars in the hope of protecting patient data. What is reported to have happened next?',
+      options: [
+        { id: 'deleted', correct: false, text: 'The data was deleted, and experts confirmed it' },
+        { id: 'second', correct: true, text: 'Another group turned up with the data and wanted money too' },
+        { id: 'returned', correct: false, text: 'The criminals were caught and the money came back' },
+        { id: 'silence', correct: false, text: 'All systems were running again the next day' },
+      ],
+      explain: { text: 'The first group shut down without paying its partner. The partner took a copy of the data to another group, which demanded money again. A ransom buys a promise, and nobody can enforce it.', sources: ['hipaa'], reported: true },
+    },
+    {
+      id: 'policy',
+      prompt: 'A senator said the company had a rule that would have closed this gap, but did not carry it out. What follows from that for your own company?',
+      options: [
+        { id: 'stricter', correct: false, text: 'Write a stricter rule and have every manager sign it' },
+        { id: 'train', correct: false, text: 'Train all staff to choose longer passwords' },
+        { id: 'ban', correct: false, text: 'Forbid remote work, so that no portal is needed' },
+        { id: 'check', correct: true, text: 'Check regularly which systems do not follow the rule' },
+      ],
+      explain: { text: 'After the attack, the company said that all its systems reachable from the internet now use the second login step. The useful question is not “Do we have a rule?” but “Which systems break it today?”', sources: ['tcmfa'] },
+    },
+  ],
   summary: 'One remote access without a second login step. The ransom was paid, and the data was still not safe.',
   headlineCost: { amount: 'about $3.1 billion', meaning: 'cost to the parent company in 2024' },
   ransom: {

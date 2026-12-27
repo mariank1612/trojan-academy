@@ -9,6 +9,8 @@
   --color-bone: #e8e4dc;
   --color-ash: #a5a099;
   --color-signal: #f0443a;
+  /* Finished things. Red stays the colour for “look here” and for errors. */
+  --color-done: #5ccb95;
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
 }
@@ -57,3 +59,8 @@
 .bar::-webkit-progress-bar { background: var(--color-line); }
 .bar::-webkit-progress-value { background: var(--color-signal); }
 .bar::-moz-progress-bar { background: var(--color-signal); }
+.bar-done::-webkit-progress-value { background: var(--color-done); }
+.bar-done::-moz-progress-bar { background: var(--color-done); }
+
+[data-effects='on'] .rank-up { animation: rank-up 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes rank-up { from { transform: scale(0.6) rotate(-12deg); } }

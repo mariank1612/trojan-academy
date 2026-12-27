@@ -1,9 +1,14 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { cases } from '../content/cases'
 import { levels } from '../content/levels'
-import { isUnlocked, unlockTerms, type Progress } from '../engine/progress'
+import { casePoints, isCaseSolved, isUnlocked, totalPoints, unlockTerms, type Progress } from '../engine/progress'
+import { QUIZ_POINTS, standingFor } from '../engine/scoring'
 import { termsIn } from '../engine/text'
 import type { AttackCase, Claim } from '../engine/types'
+import { Button } from '../ui/kit'
+import { RankUp } from '../ui/RankBadge'
 import { Rich } from '../ui/Rich'
+import { CaseQuiz } from './CaseQuiz'
 import { RANSOM_LABEL } from './CasesScreen'
 
 interface Props {
@@ -13,7 +18,21 @@ interface Props {
 }
 
 export function CaseScreen({ attack, progress, setProgress }: Props) {
-  useEffect(() => setProgress((p) => unlockTerms(p, termsIn(attack))), [attack, setProgress])
+  const solved = isCaseSolved(attack, progress)
+  // The last explanation stays readable until the player opens the file.
+  const [open, setOpen] = useState(solved)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (open) setProgress((p) => unlockTerms(p, termsIn(attack)))
+  }, [open, attack, setProgress])
+
+  const earned = casePoints(attack, progress)
+  const points = totalPoints(progress, cases)
+  function reveal() {
+    setOpen(true)
+    scrollTo(0, 0)
+    heading.current?.focus({ preventScroll: true })
+  }
 
   const refs = (ids: string[]) => <SourceRefs ids={ids} attack={attack} />
   const claims = (items: Claim[]) => (
@@ -32,11 +51,37 @@ export function CaseScreen({ attack, progress, setProgress }: Props) {
       <a href="#/cases" className="inline-flex min-h-11 items-center font-mono text-sm text-ash hover:text-bone">← All cases</a>
       <header className="mt-4 max-w-3xl">
         <p className="font-mono text-sm text-ash">{attack.year}, {attack.sector}</p>
-        <h1 className="mt-2 text-3xl font-semibold sm:text-5xl">{attack.name}</h1>
-        <p className="mt-5 max-w-[50ch] text-lg leading-relaxed text-ash">{attack.summary}</p>
+        <h1 ref={heading} tabIndex={-1} className="mt-2 text-3xl font-semibold outline-none sm:text-5xl">{attack.name}</h1>
+        <p className="mt-5 max-w-[50ch] text-lg leading-relaxed text-ash">{open ? attack.summary : attack.briefing}</p>
       </header>
 
-      <div className="mt-10">
+      {!open && (
+        <section className="mt-10 border-t border-line pt-8">
+          <h2 className="text-lg font-semibold">Your call first</h2>
+          <p className="mt-2 mb-8 max-w-[60ch] text-ash">
+            Answer {attack.quiz.length} questions to open the case file. You answer each one once, and a correct answer earns {QUIZ_POINTS} points.
+          </p>
+          <CaseQuiz attack={attack} progress={progress} setProgress={setProgress} refs={refs} />
+          {solved && (
+            <div className="mt-10 max-w-3xl space-y-6 border-t border-line pt-8" aria-live="polite">
+              <p className="font-mono text-xl font-semibold">
+                <span className="text-done">✓ Quiz done.</span> {earned} of {attack.quiz.length * QUIZ_POINTS} pts
+              </p>
+              <RankUp before={standingFor(points - earned)} after={standingFor(points)} />
+              <Button tone="primary" className="min-h-12 px-6" onClick={reveal}>Open the case file</Button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {open && <div className="mt-10">
+        <details className="mb-10 border border-done bg-done/10">
+          <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 px-4 font-mono text-sm">
+            <span><span className="text-done">✓ Case solved.</span> {earned} of {attack.quiz.length * QUIZ_POINTS} pts</span>
+            <span className="text-ash underline underline-offset-4">Your answers</span>
+          </summary>
+          <div className="border-t border-line bg-ink p-4"><CaseQuiz attack={attack} progress={progress} setProgress={setProgress} refs={refs} /></div>
+        </details>
         <Section title="What happened">
           <ol className="space-y-4 border-l border-line pl-5">
             {attack.timeline.map((event) => (
@@ -108,7 +153,7 @@ export function CaseScreen({ attack, progress, setProgress }: Props) {
             ))}
           </ol>
         </Section>
-      </div>
+      </div>}
     </article>
   )
 }

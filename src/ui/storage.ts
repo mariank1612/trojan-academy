@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { cases } from '../content/cases'
 import { glossary } from '../content/glossary'
 import { levels } from '../content/levels'
 import { emptyProgress, readProgress, type Progress } from '../engine/progress'
@@ -24,7 +25,7 @@ function save(key: string, value: string): boolean {
 }
 
 export const parseSave = (text: string): Progress | undefined =>
-  readProgress(text, levels, glossary.map((t) => t.id))
+  readProgress(text, levels, glossary.map((t) => t.id), cases)
 
 function loadProgress(): Progress {
   const raw = load(PROGRESS_KEY)

@@ -34,7 +34,7 @@ export function Lines({ lines, log = false }: { lines: string[]; log?: boolean }
 
 export type Mark = 'good' | 'mixed' | 'bad'
 const MARKS: Record<Mark, { symbol: string; border: string }> = {
-  good: { symbol: '✓', border: 'border-bone' },
+  good: { symbol: '✓', border: 'border-done' },
   mixed: { symbol: '~', border: 'border-edge' },
   bad: { symbol: '✕', border: 'border-signal' },
 }
@@ -45,7 +45,7 @@ export function Feedback({ mark, label, children }: { mark: Mark; label: string;
   return (
     <div className={`border-l-2 bg-raised px-4 py-3 text-[15px] leading-relaxed ${border}`}>
       <strong className="font-mono text-sm">
-        <span aria-hidden="true" className={mark === 'bad' ? 'text-signal' : ''}>{symbol} </span>
+        <span aria-hidden="true" className={mark === 'bad' ? 'text-signal' : mark === 'good' ? 'text-done' : ''}>{symbol} </span>
         {label}
       </strong>
       <div className="mt-1">{children}</div>
@@ -54,5 +54,5 @@ export function Feedback({ mark, label, children }: { mark: Mark; label: string;
 }
 
 export function Bar({ value, max, label }: { value: number; max: number; label: string }) {
-  return <progress className="bar h-1 w-full" value={value} max={Math.max(1, max)} aria-label={label} />
+  return <progress className={`bar h-1.5 w-full ${max > 0 && value >= max ? 'bar-done' : ''}`} value={value} max={Math.max(1, max)} aria-label={label} />
 }

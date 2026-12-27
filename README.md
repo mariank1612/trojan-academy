@@ -32,9 +32,13 @@ npm run dev
 | `npm run lint` | Oxlint |
 | `npm run build` | Production build in `dist/` |
 
+## Ranks
+
+Points from levels and case quizzes move you up seven hacking tiers: Bronze, Silver, Gold, Platinum, Diamond, Obsidian and Sovereign. The ring around the icon shows how far the next one is. The highest tiers need more points than the current levels offer.
+
 ## Real attacks
 
-The Cases section covers real incidents: type of attack, damage, response, ransom and what would have helped. Every statement links to its source. Unconfirmed reports and our own judgement are marked as such.
+The Cases section covers real incidents: type of attack, damage, response, ransom and what would have helped. A short quiz comes first, then the full case opens. Every statement links to its source. Unconfirmed reports and our own judgement are marked as such.
 
 ## Your progress
 

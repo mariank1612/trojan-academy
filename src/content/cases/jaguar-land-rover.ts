@@ -6,6 +6,42 @@ export const jaguarLandRover: AttackCase = {
   year: 2025,
   sector: 'Car maker, United Kingdom',
   attackType: 'Reported as ransomware, not confirmed',
+  briefing: 'Late August 2025. Attackers are inside the network of a large car maker. Factories, dealers and thousands of suppliers depend on its systems. Now the company has to react.',
+  quiz: [
+    {
+      id: 'first-step',
+      prompt: 'What was the first step the company made public?',
+      options: [
+        { id: 'office', correct: false, text: 'It took only the office computers offline' },
+        { id: 'pay', correct: false, text: 'It offered the attackers money to leave' },
+        { id: 'shutdown', correct: true, text: 'It shut down all its systems worldwide' },
+        { id: 'continue', correct: false, text: 'It kept producing and watched the attackers in secret' },
+      ],
+      explain: { text: 'This is a hard choice. A shutdown can keep attackers from getting further, but it also stops your own work. Production stood still for about five weeks.', sources: ['jlr', 'cmc'] },
+    },
+    {
+      id: 'gap',
+      prompt: 'The company linked £196 million of its own costs to the attack, for three months. An outside model puts the damage at about £1.9 billion. What explains most of the gap?',
+      options: [
+        { id: 'wider', correct: true, text: 'The model also counts lost production, suppliers and dealers' },
+        { id: 'ransom', correct: false, text: 'The model includes a secret ransom payment' },
+        { id: 'data', correct: false, text: 'The model includes the price of the stolen data' },
+        { id: 'mistake', correct: false, text: 'One of the two figures must be wrong' },
+      ],
+      explain: { text: 'The two figures measure different things. Always ask: whose loss is it, over what time, and who did the counting?', sources: ['jlr', 'cmc'] },
+    },
+    {
+      id: 'certainty',
+      prompt: 'A colleague says: “Better passwords would have prevented this.” What is the best reply?',
+      options: [
+        { id: 'agree', correct: false, text: '“Yes, stolen passwords are behind every big attack.”' },
+        { id: 'mail', correct: false, text: '“No, it must have been an infected email.”' },
+        { id: 'state', correct: false, text: '“No, nobody can defend against Russian hackers.”' },
+        { id: 'unknown', correct: true, text: '“We cannot say. How they got in is not public.”' },
+      ],
+      explain: { text: 'In the public sources we checked, the company has not said how the attackers got in. Good judgement includes saying what you do not know.', sources: ['cmc', 'jlr'] },
+    },
+  ],
   summary: 'Car production stopped for about five weeks, and thousands of other companies felt it. Much is still not public.',
   headlineCost: { amount: 'about £1.9 billion', meaning: 'loss to the UK economy, outside estimate' },
   ransom: {

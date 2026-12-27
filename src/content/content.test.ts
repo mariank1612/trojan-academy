@@ -71,7 +71,7 @@ describe.each(levels)('level $id', (level) => {
 })
 
 describe.each(cases)('case $id', (attack) => {
-  const claims = [...attack.attack, ...attack.response, ...attack.ransom.claims]
+  const claims = [...attack.attack, ...attack.response, ...attack.ransom.claims, ...attack.quiz.map((q) => q.explain)]
   const statements = [...claims, ...attack.timeline, ...attack.damage, ...attack.better]
 
   it('backs every statement with a listed source, and uses every source', () => {
@@ -84,6 +84,16 @@ describe.each(cases)('case $id', (attack) => {
     expect(known.filter((id) => !used.has(id))).toEqual([])
     expect(unique(known)).toBe(true)
     for (const s of attack.sources) expect(s.url).toMatch(/^https:\/\//)
+  })
+
+  it('has one to four quiz questions with exactly one correct answer', () => {
+    expect(attack.quiz.length).toBeGreaterThanOrEqual(1)
+    expect(attack.quiz.length).toBeLessThanOrEqual(4)
+    expect(unique(attack.quiz.map((q) => q.id))).toBe(true)
+    for (const q of attack.quiz) {
+      expect(q.options.filter((o) => o.correct)).toHaveLength(1)
+      expect(unique(q.options.map((o) => o.id))).toBe(true)
+    }
   })
 
   it('refers only to existing glossary terms and levels', () => {

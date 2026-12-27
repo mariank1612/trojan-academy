@@ -46,7 +46,7 @@ export function DevTools({ config, solved, onSolve, onMistake }: { config: DevTo
       type="button" aria-expanded={openId === item.id} onClick={() => setOpenId(openId === item.id ? undefined : item.id)}
       className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left font-mono text-[13px] leading-5 hover:bg-raised"
     >
-      <span className="w-3 shrink-0 text-signal">{flagged.includes(item.id) ? (item.finding ? '✓' : '✕') : ''}</span>
+      <span className={`w-3 shrink-0 ${item.finding ? 'text-done' : 'text-signal'}`}>{flagged.includes(item.id) ? (item.finding ? '✓' : '✕') : ''}</span>
       {content}
     </button>
   )
