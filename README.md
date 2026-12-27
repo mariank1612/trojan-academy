@@ -6,15 +6,20 @@ Everything runs in your browser. There is no backend, no account and no tracking
 
 ## What is playable
 
-| Level | Topic |
+| Module | Levels |
 |---|---|
-| 1.1 HTTP Requests | Build requests by hand and read what the server answers |
-| 1.2 Browser Traces | Find what a website reveals, using simulated developer tools |
-| 8.1 Broken Access Control | Test a vulnerable customer portal, fix it, handle the incident |
+| 1 How the Internet Works | HTTP Requests, Browser Traces, Names Ports and Locks, boss: The Wrong Turn |
+| 3 Threat Landscape | Who Is Attacking?, Follow the Attack, Which Hole First?, boss: The Long Weekend |
+| 4 The Human Factor | The Inbox, A Familiar Voice, boss: The Friday Payment |
+| 5 Identity & Access | Passwords Under Attack, Proof and Permission, boss: The Borrowed Identity |
+| 6 Cryptography | Secrets and Fingerprints, Signed and Sealed, boss: The Poisoned Update |
+| 8 Web Attacks | Broken Access Control (more to come) |
 
 The learning path shows all 22 planned modules in four tiers. Modules without levels are marked “Coming soon”.
 
 Each level has five phases: briefing, attack, understand, defend, decide. Hints and mistakes cost points, and only your best score counts.
+
+Finished levels add review questions. They come back at growing intervals, and the next day after a mistake.
 
 ## Run it
 

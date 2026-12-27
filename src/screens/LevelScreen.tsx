@@ -73,7 +73,7 @@ export function LevelScreen({ level, progress, setProgress }: Props) {
   return (
     <article className="py-6">
       <div className="flex items-baseline justify-between gap-4 font-mono text-xs text-ash">
-        <p>{level.id} {level.title}</p>
+        <p>{level.boss && <span className="text-signal">BOSS </span>}{level.id} {level.title}</p>
         <p className="shrink-0" title="Points you would get now">{runScore(run)} pts</p>
       </div>
       <ol className="mt-3 grid grid-cols-[repeat(5,auto)] gap-1 sm:grid-cols-5" aria-label="Phases">
@@ -138,7 +138,7 @@ function Result({ level, progress, score, previous, pointsBefore, onReplay }: {
         <p className="font-mono text-sm text-ash">{level.id} {level.title}</p>
         <h1 className="glitch mt-2 text-6xl font-semibold text-done">{score}<span className="text-2xl text-ash">/{MAX_SCORE}</span></h1>
         <p className="mt-4 font-mono text-sm text-done">
-          {score === MAX_SCORE ? '★ Perfect run' : '✓ Level finished'}{points > pointsBefore && `, +${points - pointsBefore} pts`}
+          {score === MAX_SCORE ? '★ Perfect run' : level.boss ? '✓ Boss beaten' : '✓ Level finished'}{points > pointsBefore && `, +${points - pointsBefore} pts`}
         </p>
         <p className="mt-2 text-ash">
           {previous === undefined ? 'Your first result here.' : score > previous ? `Better than your old best of ${previous}.` : `Your best stays at ${previous}.`}

@@ -138,6 +138,26 @@ export const httpRequests: Level = {
       ],
     },
   ],
+  review: [
+    {
+      id: 'codes', prompt: 'A log shows one address asking for 300 pages. Every answer was 401 or 404. What do you know?',
+      options: [
+        { id: 'out', correct: true, text: 'Someone looked for open doors and found none' },
+        { id: 'in', correct: false, text: 'Someone is inside and copies data' },
+        { id: 'down', correct: false, text: 'The server is broken' },
+      ],
+      explain: '401 means “I do not know who you are”, 404 means “nothing here”. Nothing was handed out.',
+    },
+    {
+      id: 'button', prompt: 'Why does removing a button from a web page not protect the function behind it?',
+      options: [
+        { id: 'hand', correct: true, text: 'Anyone can write the request by hand' },
+        { id: 'cache', correct: false, text: 'Browsers keep old versions of the page' },
+        { id: 'admin', correct: false, text: 'Administrators can still see the button' },
+      ],
+      explain: 'The page runs on the user’s side. Only a check on the server counts.',
+    },
+  ],
   takeaways: [
     'A request is plain text that anyone can write by hand. The page in the browser is not a barrier.',
     'Status codes tell you how far someone got. 401 and 403 mean stopped, 200 means answered.',

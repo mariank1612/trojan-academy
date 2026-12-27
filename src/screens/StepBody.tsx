@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react'
-import type { ChoiceStep, DecisionStep, MatchStep, SimConfig, Step, Verdict } from '../engine/types'
+import type { ChoiceStep, DecisionStep, MatchStep, OrderStep, SimConfig, Step, Verdict } from '../engine/types'
 import { VERDICT_MISTAKES, MISTAKE_COST } from '../engine/scoring'
 import { AccessRule } from '../sims/AccessRule'
 import { DevTools } from '../sims/DevTools'
+import { PasswordLab } from '../sims/PasswordLab'
 import { Portal } from '../sims/Portal'
 import { RequestBuilder } from '../sims/RequestBuilder'
+import { Terminal } from '../sims/Terminal'
+import { Triage } from '../sims/Triage'
 import { Feedback, type Mark } from '../ui/kit'
 import { Rich } from '../ui/Rich'
 
@@ -20,6 +23,7 @@ export function StepBody({ step, ...play }: { step: Step } & PlayProps) {
     case 'text': return null
     case 'choice': return <Choice step={step} {...play} />
     case 'match': return <Match step={step} {...play} />
+    case 'order': return <Order step={step} {...play} />
     case 'decision': return <Decision step={step} {...play} />
     case 'sim': return <Sim config={step.sim} {...play} />
   }
@@ -31,6 +35,9 @@ function Sim({ config, ...play }: { config: SimConfig } & PlayProps) {
     case 'devtools': return <DevTools config={config} {...play} />
     case 'portal': return <Portal config={config} {...play} />
     case 'access-rule': return <AccessRule config={config} {...play} />
+    case 'triage': return <Triage config={config} {...play} />
+    case 'terminal': return <Terminal config={config} {...play} />
+    case 'password-lab': return <PasswordLab config={config} {...play} />
   }
 }
 
@@ -117,6 +124,54 @@ function Match({ step, solved, onSolve, onMistake }: { step: MatchStep } & PlayP
       </div>
       <div aria-live="polite">
         {message && <Feedback mark={message.ok ? 'good' : 'bad'} label={message.ok ? 'Match' : 'No match'}><Rich text={message.text} /></Feedback>}
+      </div>
+    </div>
+  )
+}
+
+function Order({ step, solved, onSolve, onMistake }: { step: OrderStep } & PlayProps) {
+  const pool = useMemo(() => shuffled(step.items), [step])
+  const [placed, setPlaced] = useState(solved ? step.items.length : 0)
+  const [wrong, setWrong] = useState<string>()
+  const last = step.items[placed - 1]
+  const open = pool.filter((item) => step.items.indexOf(item) >= placed)
+
+  function pick(id: string) {
+    if (step.items[placed]?.id !== id) {
+      setWrong(id)
+      return onMistake()
+    }
+    setWrong(undefined)
+    setPlaced(placed + 1)
+    if (placed + 1 === step.items.length) onSolve()
+  }
+
+  return (
+    <div className="space-y-4">
+      <Prompt text={step.prompt} />
+      {placed > 0 && (
+        <ol className="space-y-1.5">
+          {step.items.slice(0, placed).map((item, i) => (
+            <li key={item.id} className="grid grid-cols-[2rem_1fr] border border-done/50 px-3 py-2.5 leading-snug">
+              <span className="font-mono text-done">{i + 1}</span>
+              <span>{item.text}{placed === step.items.length && <span className="mt-1 block text-[15px] text-ash"><Rich text={item.why} /></span>}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {open.length > 0 && (
+        <div className="space-y-2" role="group" aria-label={`Pick number ${placed + 1}`}>
+          <p className="font-mono text-xs text-ash">Which one is number {placed + 1}?</p>
+          {open.map((item) => (
+            <button key={item.id} type="button" onClick={() => pick(item.id)} className={`${OPTION} ${wrong === item.id ? 'border-signal' : 'border-edge hover:border-bone'}`}>
+              {item.text}
+            </button>
+          ))}
+        </div>
+      )}
+      <div aria-live="polite">
+        {wrong !== undefined && <Feedback mark="bad" label="Not yet">Something else has to happen first.</Feedback>}
+        {wrong === undefined && last && open.length > 0 && <Feedback mark="good" label="Right"><Rich text={last.why} /></Feedback>}
       </div>
     </div>
   )

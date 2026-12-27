@@ -1,7 +1,7 @@
 import { cases } from '../content/cases'
 import { COMPANY, tiers } from '../content/curriculum'
 import { levels } from '../content/levels'
-import { isCaseSolved, isUnlocked, totalPoints, type Progress } from '../engine/progress'
+import { dueReviews, isCaseSolved, isUnlocked, today, totalPoints, type Progress } from '../engine/progress'
 import { MAX_SCORE, standingFor } from '../engine/scoring'
 import type { Level } from '../engine/types'
 import { RankBadge, tierName } from '../ui/RankBadge'
@@ -10,6 +10,7 @@ import { Bar } from '../ui/kit'
 export function PathScreen({ progress }: { progress: Progress }) {
   const points = totalPoints(progress, cases)
   const { rank, next: nextRank, progress: share } = standingFor(points)
+  const due = dueReviews(progress, levels, today()).length
   const next = levels.find((l) => progress.best[l.id] === undefined && isUnlocked(l, progress))
 
   return (
@@ -26,6 +27,11 @@ export function PathScreen({ progress }: { progress: Progress }) {
             </a>
           ) : (
             <p className="mt-8 font-mono text-sm">You have finished every level that exists so far. Replay one to improve your score.</p>
+          )}
+          {due > 0 && (
+            <a href="#/review" className="mt-3 flex min-h-12 w-fit items-center border border-edge px-5 font-mono text-sm hover:border-bone">
+              Review: {due} {due === 1 ? 'question' : 'questions'} due
+            </a>
           )}
         </div>
         <a href="#/skills" className="group block border border-line bg-panel p-5 hover:border-edge">
@@ -64,6 +70,7 @@ export function PathScreen({ progress }: { progress: Progress }) {
           <ol className="divide-y divide-line">
             {tier.modules.map((module) => {
               const own = levels.filter((l) => l.moduleId === module.id)
+              const complete = own.some((l) => l.boss)
               const finished = own.length > 0 && own.every((l) => progress.best[l.id] !== undefined)
               return (
                 <li key={module.id} className="py-4 first:pt-0">
@@ -72,7 +79,7 @@ export function PathScreen({ progress }: { progress: Progress }) {
                       <span className={`mr-3 inline-block w-6 ${finished ? 'text-done' : 'text-ash'}`}>{String(module.id).padStart(2, '0')}</span>{module.title}
                     </h3>
                     <span className={`shrink-0 text-right font-mono text-xs ${finished ? 'text-done' : 'text-ash'}`}>
-                      {finished ? '✓ Done so far' : own.length ? 'More to come' : 'Coming soon'}
+                      {finished ? (complete ? '✓ Module complete' : '✓ Done so far') : complete ? `${own.length} levels` : own.length ? 'More to come' : 'Coming soon'}
                     </span>
                   </div>
                   <p className="mt-1 pl-9 text-sm text-ash">
@@ -99,7 +106,10 @@ function LevelLink({ level, progress }: { level: Level; progress: Progress }) {
   const body = (state: string) => (
     <>
       <span>
-        <span className="font-mono text-sm font-semibold">{level.id} {level.title}</span>
+        <span className="font-mono text-sm font-semibold">
+          {level.boss && <span className={`mr-2 border px-1.5 py-0.5 text-xs ${best === undefined ? 'border-signal text-signal' : 'border-done text-done'}`}>BOSS</span>}
+          {level.id} {level.title}
+        </span>
         <span className="mt-1 block text-sm text-ash">{level.summary}</span>
       </span>
       <span className={`shrink-0 text-right font-mono ${best === undefined ? 'text-xs' : 'text-sm font-semibold text-done'}`}>{state}</span>

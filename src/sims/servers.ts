@@ -77,3 +77,16 @@ export function applyRule(rule: AccessRuleId, { user, knowsAddress }: AccessCase
 
 export const rulePasses = (rule: AccessRuleId): boolean =>
   ACCESS_CASES.every((c) => (applyRule(rule, c) === 200) === c.allowed)
+
+// --- Password lab ------------------------------------------------------------
+
+/** On average, the right guess comes after half of all possibilities. A rate of 0 means nothing has to be guessed. */
+export const crackSeconds = (guesses: number, rate: number): number => (rate === 0 ? 0 : guesses / 2 / rate)
+
+export function duration(seconds: number): string {
+  if (seconds < 1) return seconds === 0 ? 'No guessing needed' : 'Less than a second'
+  const units: [string, number][] = [['year', 31_557_600], ['day', 86_400], ['hour', 3600], ['minute', 60], ['second', 1]]
+  const [name, size] = units.find(([, s]) => seconds >= s) ?? ['second', 1]
+  const count = Math.round(seconds / size)
+  return `About ${count.toLocaleString('en')} ${name}${count === 1 ? '' : 's'}`
+}

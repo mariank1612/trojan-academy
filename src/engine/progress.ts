@@ -1,5 +1,5 @@
-import { levelScore, MAX_SCORE, MIN_SCORE, QUIZ_POINTS } from './scoring'
-import type { AttackCase, Level } from './types'
+import { levelScore, MAX_SCORE, MIN_SCORE, QUIZ_POINTS, REVIEW_POINTS } from './scoring'
+import type { AttackCase, Level, ReviewQuestion } from './types'
 
 /** An unfinished attempt at a level. */
 export interface Run {
@@ -18,9 +18,20 @@ export interface Progress {
   runs: Record<string, Run>
   /** Chosen option per question, per case. Each question is answered once. */
   answers: Record<string, Record<string, string>>
+  /** Review questions answered so far, by `level id/question id`. */
+  reviews: Record<string, Review>
 }
 
-export const emptyProgress = (): Progress => ({ version: 1, best: {}, terms: [], runs: {}, answers: {} })
+export interface Review {
+  /** How often in a row it was right. Decides the next interval. */
+  streak: number
+  /** Day number, see `today`. */
+  due: number
+  /** It has been right at least once, so its points are earned. */
+  won: boolean
+}
+
+export const emptyProgress = (): Progress => ({ version: 1, best: {}, terms: [], runs: {}, answers: {}, reviews: {} })
 export const newRun = (): Run => ({ step: 0, solved: [], hints: {}, mistakes: 0 })
 
 export const hintsUsed = (run: Run): number => Object.values(run.hints).reduce((sum, n) => sum + n, 0)
@@ -33,13 +44,44 @@ export const casePoints = (attack: AttackCase, p: Progress): number =>
   attack.quiz.filter((q) => q.options.some((o) => o.correct && o.id === p.answers[attack.id]?.[q.id])).length * QUIZ_POINTS
 
 export const totalPoints = (p: Progress, cases: AttackCase[]): number =>
-  Object.values(p.best).reduce((sum, n) => sum + n, 0) + cases.reduce((sum, c) => sum + casePoints(c, p), 0)
+  Object.values(p.best).reduce((sum, n) => sum + n, 0) + cases.reduce((sum, c) => sum + casePoints(c, p), 0) +
+  Object.values(p.reviews).filter((r) => r.won).length * REVIEW_POINTS
 
 /** The first answer counts. Later ones are ignored, because the solution is known by then. */
 export function answerQuiz(p: Progress, caseId: string, questionId: string, optionId: string): Progress {
   const own = p.answers[caseId] ?? {}
   if (own[questionId] !== undefined) return p
   return { ...p, answers: { ...p.answers, [caseId]: { ...own, [questionId]: optionId } } }
+}
+
+// --- Review questions --------------------------------------------------------
+
+/** Days until a question comes back, by streak. */
+const REVIEW_DAYS = [1, 2, 5, 12, 30]
+
+export const today = (): number => Math.floor(Date.now() / 86_400_000)
+
+export interface DueReview { id: string; level: Level; question: ReviewQuestion }
+
+/** Questions from finished levels, longest overdue first and new ones last. Levels are mixed. */
+export function dueReviews(p: Progress, levels: Level[], day: number): DueReview[] {
+  const finished = levels.filter((l) => p.best[l.id] !== undefined)
+  const rounds = Math.max(0, ...finished.map((l) => l.review.length))
+  const mixed = Array.from({ length: rounds }, (_, i) =>
+    finished.flatMap((level) => {
+      const question = level.review[i]
+      return question ? [{ id: `${level.id}/${question.id}`, level, question }] : []
+    })).flat()
+  return mixed
+    .filter(({ id }) => (p.reviews[id]?.due ?? day) <= day)
+    .toSorted((a, b) => (p.reviews[a.id]?.due ?? day + 1) - (p.reviews[b.id]?.due ?? day + 1))
+}
+
+export function answerReview(p: Progress, id: string, right: boolean, day: number): Progress {
+  const old = p.reviews[id]
+  const streak = right ? Math.min((old?.streak ?? 0) + 1, REVIEW_DAYS.length - 1) : 0
+  const review = { streak, due: day + (REVIEW_DAYS[streak] ?? 1), won: right || (old?.won ?? false) }
+  return { ...p, reviews: { ...p.reviews, [id]: review } }
 }
 
 export const isUnlocked = (level: Level, p: Progress): boolean =>
@@ -112,12 +154,23 @@ export function readProgress(text: string, levels: Level[], termIds: string[], c
   const runs = own(raw, 'runs')
   const terms = own(raw, 'terms')
   const answers = own(raw, 'answers')
+  const reviews = own(raw, 'reviews')
   const result = emptyProgress()
   for (const level of levels) {
     const score = wholeNumber(own(best, level.id), MIN_SCORE, MAX_SCORE)
     if (score !== undefined) result.best[level.id] = score
     const run = isObject(runs) ? readRun(own(runs, level.id), level) : undefined
     if (run) result.runs[level.id] = run
+    for (const question of level.review) {
+      const id = `${level.id}/${question.id}`
+      const review = isObject(reviews) ? own(reviews, id) : undefined
+      if (!isObject(review)) continue
+      result.reviews[id] = {
+        streak: wholeNumber(own(review, 'streak'), 0, REVIEW_DAYS.length - 1) ?? 0,
+        due: wholeNumber(own(review, 'due'), 0, 100_000) ?? 0,
+        won: own(review, 'won') === true,
+      }
+    }
   }
   for (const attack of cases) {
     const chosen = isObject(answers) ? own(answers, attack.id) : undefined

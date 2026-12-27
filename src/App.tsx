@@ -7,6 +7,7 @@ import { CasesScreen } from './screens/CasesScreen'
 import { GlossaryScreen } from './screens/GlossaryScreen'
 import { LevelScreen } from './screens/LevelScreen'
 import { PathScreen } from './screens/PathScreen'
+import { ReviewScreen } from './screens/ReviewScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { SkillsScreen } from './screens/SkillsScreen'
 import { useEffects, useHashRoute, useProgress } from './ui/storage'
@@ -39,6 +40,7 @@ export function App() {
     screen = attack ? <CaseScreen key={attack.id} attack={attack} progress={progress} setProgress={setProgress} /> : <CasesScreen progress={progress} />
   } else if (page === 'skills') screen = <SkillsScreen progress={progress} />
   else if (page === 'glossary') screen = <GlossaryScreen progress={progress} />
+  else if (page === 'review') screen = <ReviewScreen progress={progress} setProgress={setProgress} />
   else if (page === 'settings')
     screen = <SettingsScreen progress={progress} setProgress={setProgress} saved={saved} effects={effects} />
   else screen = <PathScreen progress={progress} />
@@ -60,7 +62,7 @@ export function App() {
           </a>
           <nav aria-label="Main" className="-mx-2 flex w-full sm:mx-0 sm:w-auto">
             {NAV.map((item) => {
-              const current = (level ? '' : (page ?? '')) === item.route
+              const current = (level || page === 'review' ? '' : (page ?? '')) === item.route
               return (
                 <a
                   key={item.route} href={`#/${item.route}`} aria-current={current ? 'page' : undefined}

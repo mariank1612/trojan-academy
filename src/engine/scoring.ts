@@ -15,6 +15,9 @@ export function levelScore(hints: number, mistakes: number): number {
 /** Quiz questions are answered once, so there is nothing to replay for points. */
 export const QUIZ_POINTS = 10
 
+/** Once per review question, for the first correct answer. */
+export const REVIEW_POINTS = 5
+
 /** Every job title in the story comes with a hacking tier, from Bronze to Sovereign. */
 export const RANKS = [
   { tier: 'Bronze', name: 'New Hire', from: 0 },

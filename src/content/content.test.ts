@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { termsIn } from '../engine/text'
 import { PHASES } from '../engine/types'
-import { ACCESS_CASES, answerRequest, applyRule, goalMet, rulePasses, vulnerablePortal } from '../sims/servers'
+import { ACCESS_CASES, answerRequest, crackSeconds, duration, applyRule, goalMet, rulePasses, vulnerablePortal } from '../sims/servers'
 import { cases } from './cases'
 import { tiers } from './curriculum'
 import { glossary } from './glossary'
@@ -38,8 +38,19 @@ describe.each(levels)('level $id', (level) => {
     for (const id of level.sources) expect(sources.map((s) => s.id)).toContain(id)
   })
 
+  it('has two review questions with one correct answer each', () => {
+    expect(level.review).toHaveLength(2)
+    expect(unique(level.review.map((q) => q.id))).toBe(true)
+    for (const q of level.review) expect(q.options.filter((o) => o.correct)).toHaveLength(1)
+  })
+
   it('can be solved', () => {
     for (const step of level.steps) {
+      if (step.type === 'match') {
+        expect(unique(step.pairs.map((p) => p.left))).toBe(true)
+        expect(unique(step.pairs.map((p) => p.right))).toBe(true)
+      }
+      if (step.type === 'order') expect(unique(step.items.map((i) => i.id))).toBe(true)
       if (step.type === 'choice') expect(step.options.filter((o) => o.correct)).toHaveLength(1)
       if (step.type === 'decision') expect(step.options.filter((o) => o.verdict === 'strong')).toHaveLength(1)
       if (step.type !== 'sim') continue
@@ -65,6 +76,27 @@ describe.each(levels)('level $id', (level) => {
           break
         case 'access-rule':
           expect(sim.options.filter((o) => rulePasses(o.id))).toHaveLength(1)
+          break
+        case 'triage': {
+          const buckets = sim.buckets.map((b) => b.id)
+          expect(unique(sim.items.map((i) => i.id))).toBe(true)
+          for (const item of sim.items) {
+            expect(buckets).toContain(item.answer)
+            expect(unique(item.facts.map((f) => f.label))).toBe(true)
+          }
+          // Every bucket is used, so none can be ruled out for free.
+          expect(new Set(sim.items.map((i) => i.answer)).size).toBe(buckets.length)
+          break
+        }
+        case 'terminal':
+          for (const goal of sim.goals) expect(sim.commands.map((c) => c.id)).toContain(goal.command)
+          expect(unique(sim.goals.map((g) => g.command))).toBe(true)
+          break
+        case 'password-lab':
+          for (const goal of sim.goals) {
+            expect(sim.passwords.map((p) => p.id)).toContain(goal.password)
+            expect(sim.storages.map((s) => s.id)).toContain(goal.storage)
+          }
       }
     }
   })
@@ -100,6 +132,28 @@ describe.each(cases)('case $id', (attack) => {
     for (const id of termsIn(attack)) expect(glossary.map((t) => t.id)).toContain(id)
     for (const { id } of attack.levels) expect(levels.map((l) => l.id)).toContain(id)
   })
+})
+
+it('uses every glossary term and source at least once', () => {
+  const used = new Set([...levels.flatMap((l) => termsIn(l.steps)), ...cases.flatMap((c) => termsIn(c))])
+  expect(glossary.map((t) => t.id).filter((id) => !used.has(id))).toEqual([])
+  const cited = new Set(levels.flatMap((l) => l.sources))
+  expect(sources.map((s) => s.id).filter((id) => !cited.has(id))).toEqual([])
+})
+
+it('ends a module with exactly one boss, as its last level', () => {
+  for (const level of levels.filter((l) => l.boss)) {
+    const own = levels.filter((l) => l.moduleId === level.moduleId)
+    expect(own.filter((l) => l.boss)).toHaveLength(1)
+    expect(own.at(-1)).toBe(level)
+  }
+})
+
+it('computes times in the password lab that match the level texts', () => {
+  expect(duration(crackSeconds(95 ** 8, 1e11))).toBe('About 9 hours')
+  expect(duration(crackSeconds(1e6, 1e4))).toBe('About 50 seconds')
+  expect(crackSeconds(7776 ** 6, 1e11) / 31_557_600).toBeGreaterThan(1000)
+  expect(duration(crackSeconds(1e6, 0))).toBe('No guessing needed')
 })
 
 describe('simulated servers', () => {

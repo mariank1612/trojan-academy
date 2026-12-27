@@ -124,6 +124,26 @@ export const brokenAccessControl: Level = {
       ],
     },
   ],
+  review: [
+    {
+      id: 'missing', prompt: 'A signed-in customer changes a number in the address and sees another customer’s contract. Which check is missing?',
+      options: [
+        { id: 'authz', correct: true, text: 'May this person see this record?' },
+        { id: 'authn', correct: false, text: 'Who is this person?' },
+        { id: 'enc', correct: false, text: 'Is the connection encrypted?' },
+      ],
+      explain: 'The server knew who asked. It never checked if the record belongs to them. That is missing authorization.',
+    },
+    {
+      id: 'random', prompt: 'Would long random record numbers fix this flaw?',
+      options: [
+        { id: 'no', correct: true, text: 'No, they only make guessing harder' },
+        { id: 'yes', correct: false, text: 'Yes, because nobody can guess them' },
+        { id: 'half', correct: false, text: 'Yes, if they also change every day' },
+      ],
+      explain: 'Links get shared, logged and leaked. The server still has to check every request.',
+    },
+  ],
   takeaways: [
     'Signing in answers “who are you?”. It does not answer “may you see this?”. The server must check both.',
     'The check belongs on the server, for every request and every record.',

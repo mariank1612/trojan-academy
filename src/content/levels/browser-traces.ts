@@ -153,6 +153,26 @@ export const browserTraces: Level = {
       ],
     },
   ],
+  review: [
+    {
+      id: 'storage', prompt: 'What is the main worry about keeping secret keys in local storage?',
+      options: [
+        { id: 'script', correct: true, text: 'Any script running on that site can read them' },
+        { id: 'slow', correct: false, text: 'The website becomes slow' },
+        { id: 'lost', correct: false, text: 'They disappear when the tab is closed' },
+      ],
+      explain: 'Local storage has no protection against scripts on the same site.',
+    },
+    {
+      id: 'visible', prompt: 'Which part of a website can a visitor always read?',
+      options: [
+        { id: 'browser', correct: true, text: 'Everything that is sent to their browser' },
+        { id: 'shown', correct: false, text: 'Only what is visible on the page' },
+        { id: 'none', correct: false, text: 'Nothing, if the site uses HTTPS' },
+      ],
+      explain: 'HTTPS protects data on the way. At the end it still arrives in the visitor’s browser, hidden or not.',
+    },
+  ],
   takeaways: [
     'Everything sent to the browser belongs to the visitor, even if the page hides it.',
     'Protect session cookies with HttpOnly and Secure. Keep keys out of local storage.',

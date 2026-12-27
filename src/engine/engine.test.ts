@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  answerQuiz, casePoints, emptyProgress, finishLevel, isCaseSolved, isUnlocked, MAX_IMPORT_BYTES, newRun, readProgress, runScore, totalPoints,
-  unlockTerms, updateRun,
+  answerQuiz, answerReview, casePoints, dueReviews, emptyProgress, finishLevel, isCaseSolved, isUnlocked, MAX_IMPORT_BYTES, newRun, readProgress, runScore, totalPoints,
+  unlockTerms, updateRun, type Progress,
 } from './progress'
 import { levelScore, RANKS, standingFor } from './scoring'
 import { parseInline } from './text'
@@ -9,6 +9,7 @@ import type { AttackCase, Level } from './types'
 
 const level = (id: string, requires: string[] = []): Level => ({
   id, requires, moduleId: 1, title: id, summary: '', minutes: 10, takeaways: [], sources: [], practice: [],
+  review: [{ id: 'r', prompt: '', options: [], explain: '' }],
   steps: [
     { id: 'a', type: 'text', phase: 'briefing', title: 'A', hints: ['one', 'two'] },
     { id: 'b', type: 'text', phase: 'attack', title: 'B' },
@@ -64,12 +65,36 @@ describe('progress', () => {
   })
 })
 
+describe('review questions', () => {
+  const finished: Progress = { ...emptyProgress(), best: { '1.1': 80 } }
+  const ids = (p: Progress, day: number) => dueReviews(p, levels, day).map((r) => r.id)
+
+  it('come only from finished levels and return at growing intervals', () => {
+    expect(ids(finished, 100)).toEqual(['1.1/r'])
+    let p = answerReview(finished, '1.1/r', true, 100)
+    expect(ids(p, 101)).toEqual([])
+    expect(ids(p, 102)).toEqual(['1.1/r'])
+    p = answerReview(p, '1.1/r', true, 102)
+    expect(ids(p, 106)).toEqual([])
+    expect(ids(p, 107)).toEqual(['1.1/r'])
+  })
+  it('come back the next day after a mistake and give points only once', () => {
+    let p = answerReview(finished, '1.1/r', true, 100)
+    p = answerReview(p, '1.1/r', true, 102)
+    expect(totalPoints(p, [])).toBe(85)
+    p = answerReview(p, '1.1/r', false, 110)
+    expect(ids(p, 111)).toEqual(['1.1/r'])
+    expect(totalPoints(p, [])).toBe(85)
+  })
+})
+
 describe('reading saves', () => {
   it('round-trips a valid save', () => {
     const p = {
       version: 1 as const, best: { '1.1': 85 }, terms: ['http'],
       runs: { '1.2': { step: 1, solved: ['a'], hints: { a: 1 }, mistakes: 2 } },
       answers: { c: { q1: 'no' } },
+      reviews: { '1.1/r': { streak: 2, due: 20000, won: true } },
     }
     expect(read(p)).toEqual(p)
   })
@@ -88,11 +113,13 @@ describe('reading saves', () => {
       version: 1, best: { '1.1': 99999, '1.2': 'many', '9.9': 100 }, terms: ['http', '<script>', 7],
       runs: { '1.1': { step: 500, solved: ['zzz'], hints: { a: 50, b: 3 }, mistakes: -4 }, '1.2': 'x' },
       answers: { c: { q1: 'hack', q2: 'yes', q9: 'yes' }, x: { q1: 'yes' } },
+      reviews: { '1.1/r': { streak: 99, due: -5, won: 'yes' }, 'zzz/r': { streak: 1, due: 1, won: true } },
     })
     expect(p).toEqual({
       version: 1, best: { '1.1': 100 }, terms: ['http'],
       runs: { '1.1': { step: 0, solved: [], hints: { a: 2 }, mistakes: 0 } },
       answers: { c: { q2: 'yes' } },
+      reviews: { '1.1/r': { streak: 4, due: 0, won: false } },
     })
   })
   it('ignores prototype tricks', () => {

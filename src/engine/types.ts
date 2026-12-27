@@ -53,9 +53,16 @@ export interface SimStep extends StepBase {
   sim: SimConfig
 }
 
-export type Step = TextStep | ChoiceStep | MatchStep | DecisionStep | SimStep
+/** `items` are listed in the right order. The UI shuffles them. */
+export interface OrderStep extends StepBase {
+  type: 'order'
+  prompt: string
+  items: { id: string; text: string; why: string }[]
+}
 
-export type SimConfig = RequestBuilderConfig | DevToolsConfig | PortalConfig | AccessRuleConfig
+export type Step = TextStep | ChoiceStep | MatchStep | OrderStep | DecisionStep | SimStep
+
+export type SimConfig = RequestBuilderConfig | DevToolsConfig | PortalConfig | AccessRuleConfig | TriageConfig | TerminalConfig | PasswordLabConfig
 
 // --- Request builder -------------------------------------------------------
 
@@ -132,7 +139,55 @@ export interface AccessRuleConfig {
 
 export type AccessRuleId = 'login-only' | 'hidden-in-ui' | 'random-ids' | 'owner-only' | 'owner-or-support'
 
+// --- Triage: read items and sort them -----------------------------------------
+
+export interface TriageConfig {
+  kind: 'triage'
+  label: string
+  buckets: { id: string; label: string }[]
+  items: {
+    id: string
+    title: string
+    /** With `reveal`, the value stays hidden behind a button with that label. */
+    facts: { label: string; value: string; reveal?: string }[]
+    text?: string
+    /** Bucket id. */
+    answer: string
+    why: string
+    /** Shown after a wrong try. */
+    nudge?: string
+  }[]
+}
+
+// --- Terminal ----------------------------------------------------------------
+
+export interface TerminalConfig {
+  kind: 'terminal'
+  host: string
+  commands: { id: string; command: string; output: string[] }[]
+  /** `command` is the id of the one command that answers the goal. */
+  goals: { id: string; text: string; command: string; explain: string }[]
+}
+
+// --- Password lab --------------------------------------------------------------
+
+export interface PasswordLabConfig {
+  kind: 'password-lab'
+  passwords: { id: string; label: string; note: string; guesses: number }[]
+  /** `rate` is guesses per second. 0 means the password can simply be read. */
+  storages: { id: string; label: string; note: string; rate: number }[]
+  goals: { id: string; text: string; password: string; storage: string; explain: string }[]
+}
+
 // --- Levels and curriculum -------------------------------------------------
+
+/** Asked again after the level, at growing intervals. */
+export interface ReviewQuestion {
+  id: string
+  prompt: string
+  options: { id: string; text: string; correct: boolean }[]
+  explain: string
+}
 
 export interface Level {
   id: string
@@ -142,7 +197,10 @@ export interface Level {
   minutes: number
   /** Levels that must be finished first. */
   requires: string[]
+  /** Ends a module and mixes everything from it. A module with a boss is complete. */
+  boss?: boolean
   steps: Step[]
+  review: ReviewQuestion[]
   takeaways: string[]
   sources: string[]
   practice: { label: string; url: string }[]
@@ -164,7 +222,7 @@ export interface Tier {
 export interface Term {
   id: string
   name: string
-  category: 'Web basics' | 'Browser' | 'Access' | 'Attacks' | 'Defense' | 'Risk'
+  category: 'Web basics' | 'Browser' | 'Access' | 'Network' | 'Attacks' | 'Defense' | 'Cryptography' | 'Risk'
   text: string
 }
 
