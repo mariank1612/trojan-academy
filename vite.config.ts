@@ -32,6 +32,8 @@ const contentSecurityPolicy: Plugin = {
 
 export default defineConfig({
   base: './',
+  // Browsers keep saves per address. A fixed port stops progress from seeming lost after a restart.
+  server: { port: 5173, strictPort: true },
   plugins: [react(), tailwindcss(), contentSecurityPolicy],
   build: { assetsInlineLimit: 0, modulePreload: { polyfill: false } },
 })

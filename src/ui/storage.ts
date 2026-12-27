@@ -26,11 +26,41 @@ function save(key: string, value: string): boolean {
 export const parseSave = (text: string): Progress | undefined =>
   readProgress(text, levels, glossary.map((t) => t.id))
 
+function loadProgress(): Progress {
+  const raw = load(PROGRESS_KEY)
+  if (raw === null) return emptyProgress()
+  const progress = parseSave(raw)
+  // Keep a copy of a save this version cannot read, because the next save overwrites it.
+  if (!progress) save(`${PROGRESS_KEY}/unreadable`, raw)
+  return progress ?? emptyProgress()
+}
+
+/** Progress is written to this browser after every change, including unfinished levels. */
 export function useProgress() {
-  const [progress, setProgress] = useState<Progress>(() => parseSave(load(PROGRESS_KEY) ?? '') ?? emptyProgress())
+  const [progress, setProgress] = useState<Progress>(loadProgress)
   const [saved, setSaved] = useState(true)
   useEffect(() => setSaved(save(PROGRESS_KEY, JSON.stringify(progress))), [progress])
+
+  // Follow changes from other tabs. Otherwise the older tab would overwrite the newer progress.
+  useEffect(() => {
+    const follow = (e: StorageEvent) => {
+      const next = e.key === PROGRESS_KEY && e.newValue ? parseSave(e.newValue) : undefined
+      if (next) setProgress(next)
+    }
+    addEventListener('storage', follow)
+    return () => removeEventListener('storage', follow)
+  }, [])
   return { progress, setProgress, saved }
+}
+
+/** Saves the progress as a file, independent of the browser's storage. */
+export function downloadSave(progress: Progress): void {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 2)], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `trojan-academy-${new Date().toISOString().slice(0, 10)}.json`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 export type EffectsChoice = 'system' | 'on' | 'off'

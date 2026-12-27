@@ -32,6 +32,10 @@ npm run dev
 | `npm run lint` | Oxlint |
 | `npm run build` | Production build in `dist/` |
 
+## Your progress
+
+The game saves to your browser's local storage after every step. No database is needed. Browsers keep saves per address, so always open the game at the same one (`http://localhost:5173` by default). Under Settings you can save your progress to a file and load it again.
+
 ## How it is built
 
 Vite, React, TypeScript and Tailwind CSS.

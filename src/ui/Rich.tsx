@@ -1,25 +1,13 @@
-import { createContext, useContext } from 'react'
 import { parseInline } from '../engine/text'
 import type { Block } from '../engine/types'
 import { Lines, Panel } from './kit'
-
-/** Opens the definition of a glossary term. Provided by App. */
-export const OpenTerm = createContext<(termId: string) => void>(() => {})
+import { TermWord } from './TermTip'
 
 export function Rich({ text }: { text: string }) {
-  const openTerm = useContext(OpenTerm)
   return parseInline(text).map((part, i) => {
     if (part.kind === 'code')
       return <code key={i} className="bg-raised px-1 font-mono text-[0.9em] break-words">{part.text}</code>
-    if (part.kind === 'term')
-      return (
-        <button
-          key={i} type="button" onClick={() => openTerm(part.termId)}
-          className="inline text-left leading-[inherit] font-medium underline decoration-signal decoration-2 underline-offset-4 hover:text-signal"
-        >
-          {part.text}
-        </button>
-      )
+    if (part.kind === 'term') return <TermWord key={i} termId={part.termId} text={part.text} />
     return part.text
   })
 }

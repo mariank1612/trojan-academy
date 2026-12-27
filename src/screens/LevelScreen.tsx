@@ -10,6 +10,7 @@ import { termsInStep } from '../engine/text'
 import { PHASES, type Level } from '../engine/types'
 import { Button } from '../ui/kit'
 import { Blocks, Rich } from '../ui/Rich'
+import { downloadSave } from '../ui/storage'
 import { StepBody } from './StepBody'
 
 interface Props {
@@ -144,6 +145,7 @@ function Result({ level, progress, score, previous, onReplay }: {
           )}
           <a href="#/" className="inline-flex min-h-11 items-center border border-edge px-4 font-mono text-sm hover:border-bone">Back to path</a>
           <Button onClick={onReplay}>Play again</Button>
+          <Button onClick={() => downloadSave(progress)}>Save progress to file</Button>
         </div>
       </div>
       <div className="space-y-8">
