@@ -13,7 +13,7 @@ export function PathScreen({ progress }: { progress: Progress }) {
     <>
       <section className="grid gap-8 py-12 sm:py-20 md:grid-cols-[3fr_2fr] md:items-end">
         <div>
-          <h1 className="glitch text-[2.5rem] leading-none font-semibold sm:text-6xl">Trojan<br />Academy</h1>
+          <h1 className="glitch text-[2.5rem] leading-none font-semibold sm:text-6xl">Trojan <br />Academy</h1>
           <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-ash">
             You are the new hire on the security team at {COMPANY}. Learn how attacks work, so you can judge which ones matter.
           </p>

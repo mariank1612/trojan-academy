@@ -13,6 +13,7 @@ export type Block =
   | { kind: 'list'; items: string[] }
   | { kind: 'code'; title: string; lines: string[] }
   | { kind: 'log'; title: string; lines: string[] }
+  | { kind: 'facts'; title: string; rows: { label: string; value: string }[] }
   | { kind: 'note'; text: string }
 
 interface StepBase {

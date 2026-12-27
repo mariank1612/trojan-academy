@@ -48,6 +48,18 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
                 <Rich text={block.text} />
               </p>
             )
+          case 'facts':
+            return (
+              <Panel key={i} title={block.title}>
+                <dl className="divide-y divide-line px-3 font-mono text-[13px] leading-6">
+                  {block.rows.map((row) => (
+                    <div key={row.label} className="py-2 sm:grid sm:grid-cols-2 sm:gap-6">
+                      <dt className="text-ash">{row.label}</dt><dd>{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </Panel>
+            )
           case 'code':
           case 'log':
             return <Panel key={i} title={block.title}><Lines lines={block.lines} log={block.kind === 'log'} /></Panel>
