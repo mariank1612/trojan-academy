@@ -1,0 +1,174 @@
+/** Shapes of all level content. Levels are plain data; the UI picks a component per step type. */
+
+export const PHASES = ['briefing', 'attack', 'understand', 'defend', 'decide'] as const
+export type Phase = (typeof PHASES)[number]
+
+/**
+ * Text fields support two inline markers:
+ *   `code`                  monospace
+ *   [[term-id|shown text]]  glossary term, tappable, unlocks its card
+ */
+export type Block =
+  | { kind: 'p'; text: string }
+  | { kind: 'list'; items: string[] }
+  | { kind: 'code'; title: string; lines: string[] }
+  | { kind: 'log'; title: string; lines: string[] }
+  | { kind: 'note'; text: string }
+
+interface StepBase {
+  id: string
+  phase: Phase
+  title: string
+  intro?: Block[]
+  hints?: string[]
+}
+
+export interface TextStep extends StepBase {
+  type: 'text'
+}
+
+export interface ChoiceStep extends StepBase {
+  type: 'choice'
+  prompt: string
+  options: { id: string; text: string; correct: boolean; feedback: string }[]
+}
+
+export interface MatchStep extends StepBase {
+  type: 'match'
+  prompt: string
+  pairs: { id: string; left: string; right: string; why: string }[]
+}
+
+export type Verdict = 'strong' | 'workable' | 'weak'
+
+export interface DecisionStep extends StepBase {
+  type: 'decision'
+  prompt: string
+  options: { id: string; text: string; verdict: Verdict; feedback: string }[]
+}
+
+export interface SimStep extends StepBase {
+  type: 'sim'
+  sim: SimConfig
+}
+
+export type Step = TextStep | ChoiceStep | MatchStep | DecisionStep | SimStep
+
+export type SimConfig = RequestBuilderConfig | DevToolsConfig | PortalConfig | AccessRuleConfig
+
+// --- Request builder -------------------------------------------------------
+
+export interface Route {
+  method: string
+  path: string
+  status: number
+  headers?: string[]
+  body: string
+  /** If set, a request without a body gets a 400 instead. */
+  needsBody?: boolean
+}
+
+export interface RequestBuilderConfig {
+  kind: 'request-builder'
+  host: string
+  methods: string[]
+  paths: string[]
+  bodies: { id: string; label: string; content: string }[]
+  routes: Route[]
+  goals: {
+    id: string
+    text: string
+    expect: { method?: string; path?: string; status: number }
+    explain: string
+  }[]
+}
+
+// --- DevTools --------------------------------------------------------------
+
+/** Anything the player can flag. Exactly one of `finding` or `harmless` explains it. */
+export type Evidence = { id: string } & (
+  | { finding: { title: string; why: string }; harmless?: never }
+  | { harmless: string; finding?: never }
+)
+
+export interface DevToolsConfig {
+  kind: 'devtools'
+  url: string
+  page: { heading: string; rows: { label: string; value: string }[]; footer: string }
+  elements: (Evidence & { indent: number; code: string })[]
+  network: (Evidence & {
+    method: string
+    path: string
+    status: number
+    type: string
+    requestHeaders: string[]
+    responseHeaders: string[]
+    body: string
+  })[]
+  storage: (Evidence & { area: 'Cookies' | 'Local storage'; name: string; value: string; flags: string })[]
+}
+
+// --- Customer portal -------------------------------------------------------
+
+export interface PortalRecord {
+  id: number
+  owner: string
+  fields: { label: string; value: string }[]
+}
+
+export interface PortalConfig {
+  kind: 'portal'
+  host: string
+  records: PortalRecord[]
+  user: string
+  goals: { id: 'own-record' | 'foreign-record' | 'missing-record' | 'signed-out'; text: string; explain: string }[]
+}
+
+export interface AccessRuleConfig {
+  kind: 'access-rule'
+  options: { id: AccessRuleId; label: string; code: string; feedback: string }[]
+}
+
+export type AccessRuleId = 'login-only' | 'hidden-in-ui' | 'random-ids' | 'owner-only' | 'owner-or-support'
+
+// --- Levels and curriculum -------------------------------------------------
+
+export interface Level {
+  id: string
+  moduleId: number
+  title: string
+  summary: string
+  minutes: number
+  /** Levels that must be finished first. */
+  requires: string[]
+  steps: Step[]
+  takeaways: string[]
+  sources: string[]
+  practice: { label: string; url: string }[]
+}
+
+export interface Module {
+  id: number
+  title: string
+  topics: string
+  track: 'core' | 'deep-dive'
+}
+
+export interface Tier {
+  id: number
+  title: string
+  modules: Module[]
+}
+
+export interface Term {
+  id: string
+  name: string
+  category: 'Web basics' | 'Browser' | 'Access' | 'Risk'
+  text: string
+}
+
+export interface Source {
+  id: string
+  label: string
+  url: string
+}

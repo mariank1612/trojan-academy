@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import {
+  emptyProgress, finishLevel, isUnlocked, MAX_IMPORT_BYTES, newRun, readProgress, runScore, totalPoints,
+  unlockTerms, updateRun,
+} from './progress'
+import { levelScore, rankFor } from './scoring'
+import { parseInline } from './text'
+import type { Level } from './types'
+
+const level = (id: string, requires: string[] = []): Level => ({
+  id, requires, moduleId: 1, title: id, summary: '', minutes: 10, takeaways: [], sources: [], practice: [],
+  steps: [
+    { id: 'a', type: 'text', phase: 'briefing', title: 'A', hints: ['one', 'two'] },
+    { id: 'b', type: 'text', phase: 'attack', title: 'B' },
+  ],
+})
+const levels = [level('1.1'), level('1.2', ['1.1'])]
+const read = (value: unknown) => readProgress(JSON.stringify(value), levels, ['http', 'dns'])
+
+describe('scoring', () => {
+  it('charges hints and mistakes and never drops below the minimum', () => {
+    expect(levelScore(0, 0)).toBe(100)
+    expect(levelScore(1, 2)).toBe(80)
+    expect(levelScore(9, 99)).toBe(40)
+  })
+  it('names the rank and the distance to the next one', () => {
+    expect(rankFor(0)).toEqual({ name: 'New Hire', next: { name: 'Trainee Analyst', missing: 100 } })
+    expect(rankFor(100).name).toBe('Trainee Analyst')
+    expect(rankFor(999_999).next).toBeUndefined()
+  })
+})
+
+describe('progress', () => {
+  it('keeps the best result when a level is replayed', () => {
+    let p = finishLevel(updateRun(emptyProgress(), '1.1', (r) => r), '1.1')
+    expect(totalPoints(p)).toBe(100)
+    p = finishLevel(updateRun(p, '1.1', (r) => ({ ...r, mistakes: 5 })), '1.1')
+    expect(totalPoints(p)).toBe(100)
+    expect(p.runs).toEqual({})
+  })
+  it('unlocks a level only after its requirements', () => {
+    expect(isUnlocked(levels[1]!, emptyProgress())).toBe(false)
+    expect(isUnlocked(levels[1]!, { ...emptyProgress(), best: { '1.1': 40 } })).toBe(true)
+  })
+  it('does not duplicate glossary cards', () => {
+    expect(unlockTerms(unlockTerms(emptyProgress(), ['http']), ['http', 'dns']).terms).toEqual(['http', 'dns'])
+  })
+  it('sums hints over all steps', () => {
+    expect(runScore({ ...newRun(), hints: { a: 2, b: 1 } })).toBe(70)
+  })
+})
+
+describe('reading saves', () => {
+  it('round-trips a valid save', () => {
+    const p = {
+      version: 1 as const, best: { '1.1': 85 }, terms: ['http'],
+      runs: { '1.2': { step: 1, solved: ['a'], hints: { a: 1 }, mistakes: 2 } },
+    }
+    expect(read(p)).toEqual(p)
+  })
+  it('rejects damaged, foreign and oversized files', () => {
+    expect(readProgress('{oops', levels, [])).toBeUndefined()
+    for (const bad of [null, [], 'x', {}, { version: 2, best: {} }, { version: 1, best: [] }]) {
+      expect(read(bad)).toBeUndefined()
+    }
+    expect(readProgress(' '.repeat(MAX_IMPORT_BYTES + 1), levels, [])).toBeUndefined()
+  })
+  it('drops unknown ids and limits manipulated numbers', () => {
+    const p = read({
+      version: 1, best: { '1.1': 99999, '1.2': 'many', '9.9': 100 }, terms: ['http', '<script>', 7],
+      runs: { '1.1': { step: 500, solved: ['zzz'], hints: { a: 50, b: 3 }, mistakes: -4 }, '1.2': 'x' },
+    })
+    expect(p).toEqual({
+      version: 1, best: { '1.1': 100 }, terms: ['http'],
+      runs: { '1.1': { step: 0, solved: [], hints: { a: 2 }, mistakes: 0 } },
+    })
+  })
+  it('ignores prototype tricks', () => {
+    const p = readProgress('{"version":1,"best":{"__proto__":{"1.1":100}}}', levels, [])
+    expect(p?.best).toEqual({})
+    expect(({} as Record<string, unknown>)['1.1']).toBeUndefined()
+  })
+})
+
+it('parses inline markers and leaves other text alone', () => {
+  expect(parseInline('Use `GET` in [[http|HTTP]] <b>')).toEqual([
+    { kind: 'text', text: 'Use ' }, { kind: 'code', text: 'GET' }, { kind: 'text', text: ' in ' },
+    { kind: 'term', termId: 'http', text: 'HTTP' }, { kind: 'text', text: ' <b>' },
+  ])
+})
