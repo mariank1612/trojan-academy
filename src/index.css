@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #0b0b0c;
+  --color-panel: #131315;
+  --color-raised: #1b1b1e;
+  --color-line: #34343a;
+  --color-edge: #75757e;
+  --color-bone: #e8e4dc;
+  --color-ash: #a5a099;
+  --color-signal: #f0443a;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+@layer base {
+  html { background: var(--color-ink); color: var(--color-bone); font-family: var(--font-sans); }
+  body { min-height: 100dvh; overflow-x: hidden; }
+  h1, h2, h3 { font-family: var(--font-mono); text-wrap: balance; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--color-bone); outline-offset: 2px; }
+  ::selection { background: var(--color-signal); color: var(--color-ink); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.75); }
+}
+
+/* Film effects. They exist only while <html data-effects="on">. */
+[data-effects='on'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgb(255 255 255 / 0.018) 0 1px, transparent 1px 4px);
+}
+[data-effects='on'] .glitch { animation: glitch 7s steps(1) infinite; }
+[data-effects='on'] .log-line { animation: appear 0.01s both; }
+[data-effects='on'] .step-in { animation: rise 0.35s ease-out both; }
+[data-effects='on'] .cursor { animation: blink 1.1s steps(1) infinite; }
+
+/* Delays as classes, because the security policy blocks inline style attributes in markup. */
+.log-line:nth-child(2) { animation-delay: 0.25s !important; }
+.log-line:nth-child(3) { animation-delay: 0.5s !important; }
+.log-line:nth-child(4) { animation-delay: 0.75s !important; }
+.log-line:nth-child(5) { animation-delay: 1s !important; }
+.log-line:nth-child(n + 6) { animation-delay: 1.25s !important; }
+
+@keyframes glitch {
+  0%, 94%, 100% { text-shadow: none; transform: none; }
+  95% { text-shadow: 2px 0 var(--color-signal); transform: translateX(-1px); }
+  97% { text-shadow: -3px 0 var(--color-signal); transform: skewX(-4deg); }
+}
+@keyframes appear { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes blink { 50% { opacity: 0; } }
+
+.bar { appearance: none; border: 0; background: var(--color-line); }
+.bar::-webkit-progress-bar { background: var(--color-line); }
+.bar::-webkit-progress-value { background: var(--color-signal); }
+.bar::-moz-progress-bar { background: var(--color-signal); }

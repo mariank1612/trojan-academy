@@ -1,0 +1,168 @@
+import { useMemo, useState } from 'react'
+import type { ChoiceStep, DecisionStep, MatchStep, SimConfig, Step, Verdict } from '../engine/types'
+import { VERDICT_MISTAKES, MISTAKE_COST } from '../engine/scoring'
+import { AccessRule } from '../sims/AccessRule'
+import { DevTools } from '../sims/DevTools'
+import { Portal } from '../sims/Portal'
+import { RequestBuilder } from '../sims/RequestBuilder'
+import { Feedback, type Mark } from '../ui/kit'
+import { Rich } from '../ui/Rich'
+
+/** What every interactive step gets. `solved` is true when it was completed before. */
+export interface PlayProps {
+  solved: boolean
+  onSolve: () => void
+  onMistake: (count?: number) => void
+}
+
+export function StepBody({ step, ...play }: { step: Step } & PlayProps) {
+  switch (step.type) {
+    case 'text': return null
+    case 'choice': return <Choice step={step} {...play} />
+    case 'match': return <Match step={step} {...play} />
+    case 'decision': return <Decision step={step} {...play} />
+    case 'sim': return <Sim config={step.sim} {...play} />
+  }
+}
+
+function Sim({ config, ...play }: { config: SimConfig } & PlayProps) {
+  switch (config.kind) {
+    case 'request-builder': return <RequestBuilder config={config} {...play} />
+    case 'devtools': return <DevTools config={config} {...play} />
+    case 'portal': return <Portal config={config} {...play} />
+    case 'access-rule': return <AccessRule config={config} {...play} />
+  }
+}
+
+const OPTION = 'block min-h-12 w-full border bg-panel px-4 py-3 text-left leading-snug disabled:cursor-default'
+const Prompt = ({ text }: { text: string }) => <p className="max-w-[60ch] text-[17px] font-medium"><Rich text={text} /></p>
+
+function Choice({ step, solved, onSolve, onMistake }: { step: ChoiceStep } & PlayProps) {
+  const [tried, setTried] = useState<string[]>(() => (solved ? step.options.filter((o) => o.correct).map((o) => o.id) : []))
+  const last = step.options.find((o) => o.id === tried.at(-1))
+  const done = step.options.some((o) => o.correct && tried.includes(o.id))
+  return (
+    <div className="space-y-4">
+      <Prompt text={step.prompt} />
+      <div className="space-y-2">
+        {step.options.map((o) => {
+          const wasTried = tried.includes(o.id)
+          return (
+            <button
+              key={o.id} type="button" disabled={done || wasTried}
+              onClick={() => { setTried([...tried, o.id]); if (o.correct) onSolve(); else onMistake() }}
+              className={`${OPTION} ${wasTried ? (o.correct ? 'border-bone' : 'border-signal text-ash') : 'border-edge enabled:hover:border-bone disabled:border-line disabled:text-ash'}`}
+            >
+              {wasTried && <span className="mr-2 font-mono">{o.correct ? '✓' : '✕'}</span>}{o.text}
+            </button>
+          )
+        })}
+      </div>
+      <div aria-live="polite">
+        {last && <Feedback mark={last.correct ? 'good' : 'bad'} label={last.correct ? 'Correct' : 'Not quite'}><Rich text={last.feedback} /></Feedback>}
+      </div>
+    </div>
+  )
+}
+
+/** Stable shuffle, so the right column never lines up with the left and does not jump on re-render. */
+function shuffled<T extends { id: string }>(items: T[]): T[] {
+  const weight = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7)
+  const sorted = items.toSorted((a, b) => weight(a.id) - weight(b.id))
+  return sorted.every((item, i) => item === items[i]) ? sorted.toReversed() : sorted
+}
+
+function Match({ step, solved, onSolve, onMistake }: { step: MatchStep } & PlayProps) {
+  const right = useMemo(() => shuffled(step.pairs), [step])
+  const [matched, setMatched] = useState<string[]>(() => (solved ? step.pairs.map((p) => p.id) : []))
+  const [picked, setPicked] = useState<string>()
+  const [message, setMessage] = useState<{ ok: boolean; text: string }>()
+
+  function answer(id: string) {
+    const pair = step.pairs.find((p) => p.id === picked)
+    if (!pair) return setMessage({ ok: false, text: 'Pick an item from the first list, then its match.' })
+    if (id !== pair.id) {
+      onMistake()
+      return setMessage({ ok: false, text: `“${pair.left}” does not belong there. Try another match.` })
+    }
+    const all = [...matched, id]
+    setMatched(all)
+    setPicked(undefined)
+    setMessage({ ok: true, text: pair.why })
+    if (all.length === step.pairs.length) onSolve()
+  }
+
+  const look = (done: boolean, active: boolean) =>
+    `${OPTION} ${done ? 'border-line text-ash' : active ? 'border-signal bg-raised' : 'border-edge enabled:hover:border-bone'}`
+  const number = (id: string) => (matched.includes(id) ? <span className="mr-2 font-mono text-bone">✓{matched.indexOf(id) + 1}</span> : null)
+
+  return (
+    <div className="space-y-4">
+      <Prompt text={step.prompt} />
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="space-y-2" role="group" aria-label="Items">
+          {step.pairs.map((p) => (
+            <button key={p.id} type="button" disabled={matched.includes(p.id)} aria-pressed={picked === p.id} onClick={() => setPicked(p.id)} className={look(matched.includes(p.id), picked === p.id)}>
+              {number(p.id)}{p.left}
+            </button>
+          ))}
+        </div>
+        <div className="space-y-2" role="group" aria-label="Matches">
+          {right.map((p) => (
+            <button key={p.id} type="button" disabled={matched.includes(p.id)} onClick={() => answer(p.id)} className={look(matched.includes(p.id), false)}>
+              {number(p.id)}{p.right}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div aria-live="polite">
+        {message && <Feedback mark={message.ok ? 'good' : 'bad'} label={message.ok ? 'Match' : 'No match'}><Rich text={message.text} /></Feedback>}
+      </div>
+    </div>
+  )
+}
+
+const VERDICTS: Record<Verdict, { mark: Mark; label: string }> = {
+  strong: { mark: 'good', label: 'Strong decision' },
+  workable: { mark: 'mixed', label: 'Workable, with a cost' },
+  weak: { mark: 'bad', label: 'Weak decision' },
+}
+
+function Decision({ step, solved, onSolve, onMistake }: { step: DecisionStep } & PlayProps) {
+  const [picked, setPicked] = useState<string>()
+  const done = solved || picked !== undefined
+  return (
+    <div className="space-y-4">
+      <Prompt text={step.prompt} />
+      {!done && (
+        <>
+          <p className="text-sm text-ash">
+            You decide once. A workable answer costs {VERDICT_MISTAKES.workable * MISTAKE_COST} points, a weak one {VERDICT_MISTAKES.weak * MISTAKE_COST}.
+          </p>
+          <div className="space-y-2">
+            {step.options.map((o) => (
+              <button
+                key={o.id} type="button" className={`${OPTION} border-edge hover:border-bone`}
+                onClick={() => {
+                  setPicked(o.id)
+                  if (VERDICT_MISTAKES[o.verdict]) onMistake(VERDICT_MISTAKES[o.verdict])
+                  onSolve()
+                }}
+              >
+                {o.text}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <div aria-live="polite" className="space-y-3">
+        {done && step.options.map((o) => (
+          <Feedback key={o.id} mark={VERDICTS[o.verdict].mark} label={`${VERDICTS[o.verdict].label}${picked === o.id ? ' (your choice)' : ''}`}>
+            <p className="font-medium">{o.text}</p>
+            <p className="mt-2 text-ash"><Rich text={o.feedback} /></p>
+          </Feedback>
+        ))}
+      </div>
+    </div>
+  )
+}
