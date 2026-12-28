@@ -2,6 +2,11 @@
 
 A browser game for learning to **judge** cyber attacks: how they work, how dangerous they are, and what to do first. You play the new hire on the security team of a fictional industrial company.
 
+**Play it: [trojan-academy.pages.dev](https://trojan-academy.pages.dev)**
+
+<img src="docs/path.jpg" alt="Learning path with rank, points and finished levels" width="640">
+<img src="docs/network-map.jpg" alt="Network map on a phone, showing how ransomware reached every system" width="240">
+
 Everything runs in your browser. There is no account and no tracking. The only server part is an optional storage for encrypted saves, for playing on several devices.
 
 ## What is playable
@@ -22,6 +27,8 @@ The learning path shows all 22 planned modules in four tiers. Modules without le
 Each level has five phases: briefing, attack, understand, defend, decide. Hints and mistakes cost points, and only your best score counts.
 
 Finished levels add review questions. They come back at growing intervals, and the next day after a mistake.
+
+> **Spoilers:** the solutions of all levels are in `src/content/`. Play first, then read.
 
 ## Run it
 
@@ -76,6 +83,8 @@ migrations/    its database table (Cloudflare D1)
 
 **Add a level:** create a data file in `src/content/levels/` and list it in `index.ts`. The content tests check that it has all five phases, that its terms and sources exist and that it can be solved. A new kind of simulation also needs a component in `src/sims/`.
 
+**Run your own copy:** the game works on any static web host, without sync. For sync, create your own Cloudflare Pages project and D1 database, and put your names and database id into `wrangler.jsonc`.
+
 ## Security
 
 - The vulnerabilities are simulated. The pretend servers are functions on in-memory data and contact no real system.
@@ -88,3 +97,15 @@ Only test systems you own or have written permission to test.
 ## Sources
 
 Levels link to the material they are based on, such as OWASP, IETF, MITRE and EU legal texts. All companies, people and data in the levels are invented. The Cases section is about real events. Trojan Academy is not affiliated with any of the organisations it cites.
+
+## How it was made
+
+I am learning cyber security and wanted a way to practise judging risks. The idea, the learning goals, the design direction and the decisions along the way are mine. Code and level texts were written with Claude, an AI model by Anthropic, and I play and review the levels.
+
+The levels are not reviewed by an independent expert. If you find a mistake, please open an issue, ideally with a source.
+
+## License
+
+- Code: [MIT](LICENSE)
+- Level texts, cases, glossary and other texts in `src/content/`: [CC BY 4.0](src/content/LICENSE)
+- Font: IBM Plex, SIL Open Font License 1.1, installed from npm
