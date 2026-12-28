@@ -4,7 +4,7 @@
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2026-12-01",
   "d1_databases": [
-    // The id is not a secret. It is filled in when the database is created.
-    { "binding": "DB", "database_name": "trojan-academy-saves", "database_id": "local-only", "migrations_dir": "migrations" }
+    // The id is not a secret: access needs a sign-in to the Cloudflare account.
+    { "binding": "DB", "database_name": "trojan-academy-saves", "database_id": "27a8e826-bb41-446e-9126-97a886056851", "migrations_dir": "migrations" }
   ]
 }

@@ -39,6 +39,7 @@ npm run dev
 | `npm run lint` | Oxlint |
 | `npm run build` | Production build in `dist/` |
 | `npm run sync:local` | Game and sync storage on your computer, at `http://localhost:8788` |
+| `npm run deploy` | Checks, database migrations and upload to Cloudflare Pages (needs `wrangler login`) |
 
 ## Ranks
 

@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p functions",
     "lint": "oxlint --deny-warnings src functions tests vite.config.ts",
     "test": "vitest run",
-    "sync:local": "npm run build && wrangler d1 migrations apply trojan-academy-saves --local && wrangler pages dev --port 8788"
+    "sync:local": "npm run build && wrangler d1 migrations apply trojan-academy-saves --local && wrangler pages dev --port 8788",
+    "deploy": "npm run lint && npm test && npm run build && wrangler d1 migrations apply trojan-academy-saves --remote && wrangler pages deploy --branch main"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^6.0.1",
