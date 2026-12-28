@@ -1,0 +1,3 @@
+# Crawling is allowed on purpose: search engines must be able to read the noindex rule.
+User-agent: *
+Disallow:

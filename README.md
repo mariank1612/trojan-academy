@@ -2,8 +2,6 @@
 
 A browser game for learning to **judge** cyber attacks: how they work, how dangerous they are, and what to do first. You play the new hire on the security team of a fictional industrial company.
 
-**Play it: [trojan-academy.pages.dev](https://trojan-academy.pages.dev)**
-
 <img src="docs/path.jpg" alt="Learning path with rank, points and finished levels" width="640">
 <img src="docs/network-map.jpg" alt="Network map on a phone, showing how ransomware reached every system" width="240">
 
