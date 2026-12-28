@@ -13,7 +13,7 @@ export const module18: Level[] = [
         id: 'briefing', type: 'text', phase: 'briefing', title: 'Boxes and arrows',
         intro: [
           { kind: 'p', text: 'The developers are planning a portal where suppliers upload invoices. There is no line of code yet, only a drawing. Changing an arrow today costs a minute. Changing it after the release costs weeks.' },
-          { kind: 'code', title: 'the drawing', lines: ['supplier -> website -> file storage', '                    -> database -> accounting', '                                -> payment'] },
+          { kind: 'code', title: 'the drawing', lines: ['supplier   -> website', 'website    -> file storage', 'website    -> database', 'database   -> accounting', 'accounting -> payment'] },
           { kind: 'p', text: 'A [[threat-model|threat model]] answers four questions: What are we building? What can go wrong? What do we do about it? Did we do a good job?' },
         ],
       },
