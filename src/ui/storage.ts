@@ -8,19 +8,27 @@ const PROGRESS_KEY = 'trojan-academy/progress'
 const EFFECTS_KEY = 'trojan-academy/effects'
 
 // Storage can be missing or full, for example in private windows. The game then runs without saving.
-function load(key: string): string | null {
+export function load(key: string): string | null {
   try {
     return localStorage.getItem(key)
   } catch {
     return null
   }
 }
-function save(key: string, value: string): boolean {
+export function save(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value)
     return true
   } catch {
     return false
+  }
+}
+
+export function remove(key: string): void {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Without storage there is nothing to remove.
   }
 }
 

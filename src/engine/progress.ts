@@ -20,6 +20,10 @@ export interface Progress {
   answers: Record<string, Record<string, string>>
   /** Review questions answered so far, by `level id/question id`. */
   reviews: Record<string, Review>
+  /** When each level was last worked on or finished, in ms. Decides which device has the newer run. */
+  at: Record<string, number>
+  /** Goes up with every reset. A higher era replaces older progress instead of merging with it. */
+  era: number
 }
 
 export interface Review {
@@ -31,7 +35,7 @@ export interface Review {
   won: boolean
 }
 
-export const emptyProgress = (): Progress => ({ version: 1, best: {}, terms: [], runs: {}, answers: {}, reviews: {} })
+export const emptyProgress = (): Progress => ({ version: 1, best: {}, terms: [], runs: {}, answers: {}, reviews: {}, at: {}, era: 0 })
 export const newRun = (): Run => ({ step: 0, solved: [], hints: {}, mistakes: 0 })
 
 export const hintsUsed = (run: Run): number => Object.values(run.hints).reduce((sum, n) => sum + n, 0)
@@ -87,8 +91,8 @@ export function answerReview(p: Progress, id: string, right: boolean, day: numbe
 export const isUnlocked = (level: Level, p: Progress): boolean =>
   level.requires.every((id) => p.best[id] !== undefined)
 
-export function updateRun(p: Progress, levelId: string, change: (run: Run) => Run): Progress {
-  return { ...p, runs: { ...p.runs, [levelId]: change(p.runs[levelId] ?? newRun()) } }
+export function updateRun(p: Progress, levelId: string, change: (run: Run) => Run, now = Date.now()): Progress {
+  return { ...p, runs: { ...p.runs, [levelId]: change(p.runs[levelId] ?? newRun()) }, at: { ...p.at, [levelId]: now } }
 }
 
 export function unlockTerms(p: Progress, terms: string[]): Progress {
@@ -97,11 +101,44 @@ export function unlockTerms(p: Progress, terms: string[]): Progress {
 }
 
 /** Ends the run. Only an improvement changes the stored score, so replays cannot farm points. */
-export function finishLevel(p: Progress, levelId: string): Progress {
+export function finishLevel(p: Progress, levelId: string, now = Date.now()): Progress {
   const run = p.runs[levelId]
   if (!run) return p
   const { [levelId]: _finished, ...runs } = p.runs
-  return { ...p, runs, best: { ...p.best, [levelId]: Math.max(p.best[levelId] ?? 0, runScore(run)) } }
+  return { ...p, runs, at: { ...p.at, [levelId]: now }, best: { ...p.best, [levelId]: Math.max(p.best[levelId] ?? 0, runScore(run)) } }
+}
+
+// --- Combining two devices ---------------------------------------------------
+
+const answeredOn = (r: Review): number => r.due - (REVIEW_DAYS[r.streak] ?? 1)
+
+function mergeReview(a: Review | undefined, b: Review | undefined): Review | undefined {
+  if (!a || !b) return a ?? b
+  // On the same day, the lower streak wins, so that a mistake is never lost.
+  const newer = answeredOn(a) - answeredOn(b) || b.streak - a.streak
+  return { ...(newer >= 0 ? a : b), won: a.won || b.won }
+}
+
+/** Joins the progress of two devices. Nothing earned is lost. If case answers differ, `remote` counts. */
+export function mergeProgress(local: Progress, remote: Progress): Progress {
+  if (local.era !== remote.era) return local.era > remote.era ? local : remote
+  const result: Progress = { ...emptyProgress(), era: local.era, terms: [...new Set([...remote.terms, ...local.terms])] }
+  const keys = (pick: (p: Progress) => object) => new Set([...Object.keys(pick(remote)), ...Object.keys(pick(local))])
+
+  for (const id of keys((p) => p.best)) result.best[id] = Math.max(local.best[id] ?? 0, remote.best[id] ?? 0)
+  for (const id of keys((p) => p.answers)) result.answers[id] = { ...local.answers[id], ...remote.answers[id] }
+  for (const id of keys((p) => p.reviews)) {
+    const review = mergeReview(local.reviews[id], remote.reviews[id])
+    if (review) result.reviews[id] = review
+  }
+  for (const id of keys((p) => ({ ...p.at, ...p.runs }))) {
+    const [here, there] = [local.at[id] ?? 0, remote.at[id] ?? 0]
+    // A newer entry without a run means: finished there. Older saves have no times, so any run is kept.
+    const run = here === there ? (remote.runs[id] ?? local.runs[id]) : (here > there ? local : remote).runs[id]
+    if (run) result.runs[id] = run
+    if (here || there) result.at[id] = Math.max(here, there)
+  }
+  return result
 }
 
 // --- Reading saved or imported data ----------------------------------------
@@ -155,8 +192,12 @@ export function readProgress(text: string, levels: Level[], termIds: string[], c
   const terms = own(raw, 'terms')
   const answers = own(raw, 'answers')
   const reviews = own(raw, 'reviews')
+  const at = own(raw, 'at')
   const result = emptyProgress()
+  result.era = wholeNumber(own(raw, 'era'), 0, 1_000_000) ?? 0
   for (const level of levels) {
+    const time = isObject(at) ? wholeNumber(own(at, level.id), 0, Number.MAX_SAFE_INTEGER) : undefined
+    if (time) result.at[level.id] = time
     const score = wholeNumber(own(best, level.id), MIN_SCORE, MAX_SCORE)
     if (score !== undefined) result.best[level.id] = score
     const run = isObject(runs) ? readRun(own(runs, level.id), level) : undefined

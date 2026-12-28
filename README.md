@@ -2,7 +2,7 @@
 
 A browser game for learning to **judge** cyber attacks: how they work, how dangerous they are, and what to do first. You play the new hire on the security team of a fictional industrial company.
 
-Everything runs in your browser. There is no backend, no account and no tracking.
+Everything runs in your browser. There is no account and no tracking. The only server part is an optional storage for encrypted saves, for playing on several devices.
 
 ## What is playable
 
@@ -38,6 +38,7 @@ npm run dev
 | `npm run typecheck` | Strict TypeScript check |
 | `npm run lint` | Oxlint |
 | `npm run build` | Production build in `dist/` |
+| `npm run sync:local` | Game and sync storage on your computer, at `http://localhost:8788` |
 
 ## Ranks
 
@@ -49,7 +50,14 @@ The Cases section covers real incidents: type of attack, damage, response, ranso
 
 ## Your progress
 
-The game saves to your browser's local storage after every step. No database is needed. Browsers keep saves per address, so always open the game at the same one (`http://localhost:5173` by default). Under Settings you can save your progress to a file and load it again.
+The game saves to your browser's local storage after every step. Browsers keep saves per address, so always open the game at the same one (`http://localhost:5173` by default). Under Settings you can save your progress to a file and load it again.
+
+**Several devices:** Settings can create a sync code. Devices with the same code share their progress: the best result of each level counts, and the newer state of an unfinished level.
+
+- The code never leaves your devices. An id and an encryption key are derived from it (HKDF, AES-GCM), and the server only gets the id and the encrypted save.
+- The server stores a hash of the id, the encrypted save, a version number and the day of last use. Saves nobody uses for a year are deleted.
+- Limits per day protect the storage, see `functions/api/save.ts`.
+- Sync needs an `https` address or `localhost`.
 
 ## How it is built
 
@@ -60,7 +68,9 @@ src/content/   levels, cases, glossary, sources, curriculum (data only)
 src/engine/    scoring, progress, save files (pure functions)
 src/sims/      simulations and their pretend servers
 src/screens/   pages
-src/ui/        shared components
+src/ui/        shared components, saving and syncing
+functions/     the sync storage (Cloudflare Pages Function)
+migrations/    its database table (Cloudflare D1)
 ```
 
 **Add a level:** create a data file in `src/content/levels/` and list it in `index.ts`. The content tests check that it has all five phases, that its terms and sources exist and that it can be solved. A new kind of simulation also needs a component in `src/sims/`.
@@ -69,7 +79,7 @@ src/ui/        shared components
 
 - The vulnerabilities are simulated. The pretend servers are functions on in-memory data and contact no real system.
 - Player input is never run as code or rendered as HTML.
-- The production build has a Content Security Policy that blocks network connections from the app.
+- The production build has a Content Security Policy. The app can only contact its own address, and only does so for sync.
 - Imported save files are treated as untrusted and checked field by field.
 
 Only test systems you own or have written permission to test.

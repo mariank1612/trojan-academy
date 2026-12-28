@@ -11,6 +11,7 @@ import { ReviewScreen } from './screens/ReviewScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { SkillsScreen } from './screens/SkillsScreen'
 import { useEffects, useHashRoute, useProgress } from './ui/storage'
+import { useSync } from './ui/sync'
 import { RankBadge, tierName } from './ui/RankBadge'
 import { TermTipProvider } from './ui/TermTip'
 
@@ -26,6 +27,7 @@ export function App() {
   const route = useHashRoute()
   const { progress, setProgress, saved } = useProgress()
   const effects = useEffects()
+  const sync = useSync(progress, setProgress)
 
   const [page, param] = route.split('/')
   const level = page === 'level' ? levels.find((l) => l.id === param) : undefined
@@ -41,8 +43,8 @@ export function App() {
   } else if (page === 'skills') screen = <SkillsScreen progress={progress} />
   else if (page === 'glossary') screen = <GlossaryScreen progress={progress} />
   else if (page === 'review') screen = <ReviewScreen progress={progress} setProgress={setProgress} />
-  else if (page === 'settings')
-    screen = <SettingsScreen progress={progress} setProgress={setProgress} saved={saved} effects={effects} />
+  else if (page === 'settings' || page === 'sync')
+    screen = <SettingsScreen key={param} progress={progress} setProgress={setProgress} saved={saved} effects={effects} sync={sync} linkCode={page === 'sync' ? param : undefined} />
   else screen = <PathScreen progress={progress} />
 
   return (
@@ -62,7 +64,7 @@ export function App() {
           </a>
           <nav aria-label="Main" className="-mx-2 flex w-full sm:mx-0 sm:w-auto">
             {NAV.map((item) => {
-              const current = (level || page === 'review' ? '' : (page ?? '')) === item.route
+              const current = (level || page === 'review' ? '' : page === 'sync' ? 'settings' : (page ?? '')) === item.route
               return (
                 <a
                   key={item.route} href={`#/${item.route}`} aria-current={current ? 'page' : undefined}

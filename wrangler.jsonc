@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "trojan-academy",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    // The id is not a secret. It is filled in when the database is created.
+    { "binding": "DB", "database_name": "trojan-academy-saves", "database_id": "local-only", "migrations_dir": "migrations" }
+  ]
+}

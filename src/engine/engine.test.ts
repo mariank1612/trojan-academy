@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  answerQuiz, answerReview, casePoints, dueReviews, emptyProgress, finishLevel, isCaseSolved, isUnlocked, MAX_IMPORT_BYTES, newRun, readProgress, runScore, totalPoints,
+  answerQuiz, answerReview, casePoints, dueReviews, emptyProgress, finishLevel, isCaseSolved, isUnlocked, MAX_IMPORT_BYTES, mergeProgress, newRun, readProgress, runScore, totalPoints,
   unlockTerms, updateRun, type Progress,
 } from './progress'
 import { levelScore, RANKS, standingFor } from './scoring'
@@ -95,6 +95,7 @@ describe('reading saves', () => {
       runs: { '1.2': { step: 1, solved: ['a'], hints: { a: 1 }, mistakes: 2 } },
       answers: { c: { q1: 'no' } },
       reviews: { '1.1/r': { streak: 2, due: 20000, won: true } },
+      at: { '1.1': 5 }, era: 2,
     }
     expect(read(p)).toEqual(p)
   })
@@ -120,6 +121,7 @@ describe('reading saves', () => {
       runs: { '1.1': { step: 0, solved: [], hints: { a: 2 }, mistakes: 0 } },
       answers: { c: { q2: 'yes' } },
       reviews: { '1.1/r': { streak: 4, due: 0, won: false } },
+      at: {}, era: 0,
     })
   })
   it('ignores prototype tricks', () => {
@@ -134,4 +136,52 @@ it('parses inline markers and leaves other text alone', () => {
     { kind: 'text', text: 'Use ' }, { kind: 'code', text: 'GET' }, { kind: 'text', text: ' in ' },
     { kind: 'term', termId: 'http', text: 'HTTP' }, { kind: 'text', text: ' <b>' },
   ])
+})
+
+describe('merging two devices', () => {
+  const base = emptyProgress()
+  const run = (step: number) => ({ step, solved: [], hints: {}, mistakes: 0 })
+
+  it('keeps the best score, all cards and all answers', () => {
+    const a = { ...base, best: { x: 60, y: 90 }, terms: ['a', 'b'], answers: { c: { q1: 'here' } } }
+    const b = { ...base, best: { x: 80 }, terms: ['b', 'c'], answers: { c: { q1: 'there', q2: 'z' } } }
+    const m = mergeProgress(a, b)
+    expect(m.best).toEqual({ x: 80, y: 90 })
+    expect(m.terms.toSorted()).toEqual(['a', 'b', 'c'])
+    expect(m.answers).toEqual({ c: { q1: 'there', q2: 'z' } })
+  })
+
+  it('takes the newer run, and does not bring back a finished one', () => {
+    const old = { ...base, runs: { x: run(1), y: run(3) }, at: { x: 10, y: 50 } }
+    const newer = { ...base, best: { x: 70 }, runs: { y: run(2) }, at: { x: 20, y: 40 } }
+    for (const m of [mergeProgress(old, newer), mergeProgress(newer, old)]) {
+      expect(m.runs).toEqual({ y: run(3) })
+      expect(m.at).toEqual({ x: 20, y: 50 })
+    }
+    expect(mergeProgress({ ...base, runs: { x: run(1) } }, base).runs).toEqual({ x: run(1) })
+  })
+
+  it('takes the review answered last, keeps earned points, and never hides a mistake', () => {
+    const right = answerReview(base, 'x/q', true, 100)
+    const wrongLater = answerReview(base, 'x/q', false, 103)
+    const wrongSameDay = answerReview(base, 'x/q', false, 100)
+    for (const wrong of [wrongLater, wrongSameDay])
+      for (const m of [mergeProgress(right, wrong), mergeProgress(wrong, right)])
+        expect(m.reviews['x/q']).toEqual({ ...wrong.reviews['x/q'], won: true })
+  })
+
+  it('lets a reset win over older progress', () => {
+    const reset = { ...base, era: 1 }
+    const old = { ...base, best: { x: 100 } }
+    expect(mergeProgress(old, reset)).toEqual(reset)
+    expect(mergeProgress(reset, old)).toEqual(reset)
+  })
+
+  it('changes nothing when merged twice', () => {
+    const a = { ...answerReview(base, 'x/q', true, 100), best: { x: 60 }, runs: { y: run(1) }, at: { y: 5 } }
+    const b = { ...base, best: { x: 90 }, at: { x: 7 } }
+    const once = mergeProgress(a, b)
+    expect(mergeProgress(once, b)).toEqual(once)
+    expect(mergeProgress(once, once)).toEqual(once)
+  })
 })

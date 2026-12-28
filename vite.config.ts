@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 /**
- * The game never needs the network. This policy makes the browser enforce that:
- * even if something slipped into the page, it could not send data anywhere.
+ * The game only talks to its own address, and only for the optional sync. This policy makes
+ * the browser enforce that: nothing that slipped into the page could reach another server.
  * Build only, because the dev server needs a websocket and inline scripts.
  */
 const CSP = [
@@ -13,7 +13,7 @@ const CSP = [
   "style-src 'self'",
   "font-src 'self'",
   "img-src 'self'",
-  "connect-src 'none'",
+  "connect-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
 ].join('; ')
