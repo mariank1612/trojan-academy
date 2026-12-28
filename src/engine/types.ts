@@ -62,7 +62,7 @@ export interface OrderStep extends StepBase {
 
 export type Step = TextStep | ChoiceStep | MatchStep | OrderStep | DecisionStep | SimStep
 
-export type SimConfig = RequestBuilderConfig | DevToolsConfig | PortalConfig | AccessRuleConfig | TriageConfig | TerminalConfig | PasswordLabConfig | InputLabConfig | NetworkMapConfig
+export type SimConfig = RequestBuilderConfig | DevToolsConfig | PortalConfig | AccessRuleConfig | TriageConfig | TerminalConfig | PasswordLabConfig | InputLabConfig | NetworkMapConfig | RuleLabConfig | BudgetConfig
 
 // --- Request builder -------------------------------------------------------
 
@@ -188,6 +188,8 @@ export interface InputLabConfig {
   field: string
   button: string
   resultTitle: string
+  /** Heading above the versions, if they are not server versions. */
+  versionLabel?: string
   inputs: { id: string; label: string; value: string }[]
   versions: {
     id: string
@@ -215,6 +217,29 @@ export interface NetworkMapConfig {
   protect: string[]
   goal: string
   watched: string
+  explain: string
+}
+
+// --- Rule lab: everything is blocked unless a rule allows it --------------------------
+
+export interface RuleLabConfig {
+  kind: 'rule-lab'
+  label: string
+  rules: { id: string; label: string; code: string; allows: string[] }[]
+  /** Ids of the rules that are on at the beginning. */
+  start: string[]
+  cases: { id: string; who: string; wanted: boolean; why: string }[]
+  explain: string
+}
+
+// --- Budget: cover every risk without spending too much ------------------------------
+
+export interface BudgetConfig {
+  kind: 'budget'
+  /** In euros. */
+  budget: number
+  risks: { id: string; label: string; note: string }[]
+  measures: { id: string; label: string; note: string; cost: number; covers: string[] }[]
   explain: string
 }
 

@@ -49,4 +49,9 @@ export const tiers: Tier[] = [
       { id: 22, track: 'core', title: 'OT & IoT Security', topics: 'Industrial protocols, zones and conduits, IEC 62443' },
     ],
   },
+  {
+    id: 5,
+    title: 'Finale',
+    modules: [{ id: 23, track: 'core', title: 'Capstone: One Complete Incident', topics: 'From the first email to the report for management' }],
+  },
 ]

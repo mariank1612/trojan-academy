@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { termsIn } from '../engine/text'
 import { PHASES } from '../engine/types'
-import { ACCESS_CASES, answerRequest, crackSeconds, duration, applyRule, goalMet, judgeNetwork, rulePasses, vulnerablePortal } from '../sims/servers'
+import { ACCESS_CASES, answerRequest, crackSeconds, duration, applyRule, goalMet, judgeBudget, judgeNetwork, judgeRules, rulePasses, vulnerablePortal } from '../sims/servers'
 import { cases } from './cases'
 import { tiers } from './curriculum'
 import { glossary } from './glossary'
@@ -9,10 +9,11 @@ import { levels } from './levels'
 import { sources } from './sources'
 
 const unique = (ids: string[]) => new Set(ids).size === ids.length
+const subsets = (ids: string[]) => Array.from({ length: 2 ** ids.length }, (_, n) => ids.filter((_, i) => n & (1 << i)))
 
-it('has 22 modules, and levels only use known modules and earlier levels', () => {
+it('has 22 modules and a finale, and levels only use known modules and earlier levels', () => {
   const modules = tiers.flatMap((t) => t.modules.map((m) => m.id))
-  expect(modules).toEqual(Array.from({ length: 22 }, (_, i) => i + 1))
+  expect(modules).toEqual(Array.from({ length: 23 }, (_, i) => i + 1))
   levels.forEach((level, i) => {
     expect(modules).toContain(level.moduleId)
     const earlier = levels.slice(0, i).map((l) => l.id)
@@ -109,6 +110,22 @@ describe.each(levels)('level $id', (level) => {
           expect(judgeNetwork(sim, []).lost).toEqual(sim.protect)
           const spare = sim.links.filter((l) => !l.needed).map((l) => l.id)
           expect(judgeNetwork(sim, spare)).toEqual({ lost: [], broken: [] })
+          break
+        }
+        case 'rule-lab': {
+          const solves = (active: string[]) => judgeRules(sim, active).every((c) => c.right)
+          for (const r of sim.rules) for (const id of r.allows) expect(sim.cases.map((c) => c.id)).toContain(id)
+          expect(unique(sim.cases.map((c) => c.id))).toBe(true)
+          expect(solves(sim.start), 'already solved at the start').toBe(false)
+          expect(subsets(sim.rules.map((r) => r.id)).some(solves)).toBe(true)
+          break
+        }
+        case 'budget': {
+          for (const m of sim.measures) for (const id of m.covers) expect(sim.risks.map((r) => r.id)).toContain(id)
+          const all = sim.measures.map((m) => m.id)
+          expect(judgeBudget(sim, all).cost).toBeGreaterThan(sim.budget)
+          const plans = subsets(all).map((c) => judgeBudget(sim, c)).filter((p) => p.cost <= sim.budget && !p.open.length)
+          expect(plans.length).toBeGreaterThan(0)
           break
         }
         case 'password-lab':

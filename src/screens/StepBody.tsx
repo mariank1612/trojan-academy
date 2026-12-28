@@ -4,7 +4,9 @@ import { VERDICT_MISTAKES, MISTAKE_COST } from '../engine/scoring'
 import { AccessRule } from '../sims/AccessRule'
 import { DevTools } from '../sims/DevTools'
 import { InputLab } from '../sims/InputLab'
+import { Budget } from '../sims/Budget'
 import { NetworkMap } from '../sims/NetworkMap'
+import { RuleLab } from '../sims/RuleLab'
 import { PasswordLab } from '../sims/PasswordLab'
 import { Portal } from '../sims/Portal'
 import { RequestBuilder } from '../sims/RequestBuilder'
@@ -41,6 +43,8 @@ function Sim({ config, ...play }: { config: SimConfig } & PlayProps) {
     case 'terminal': return <Terminal config={config} {...play} />
     case 'input-lab': return <InputLab config={config} {...play} />
     case 'network-map': return <NetworkMap config={config} {...play} />
+    case 'rule-lab': return <RuleLab config={config} {...play} />
+    case 'budget': return <Budget config={config} {...play} />
     case 'password-lab': return <PasswordLab config={config} {...play} />
   }
 }

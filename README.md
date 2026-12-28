@@ -14,15 +14,28 @@ Everything runs in your browser. There is no account and no tracking. The only s
 | Module | Levels |
 |---|---|
 | 1 How the Internet Works | HTTP Requests, Browser Traces, Names Ports and Locks, boss: The Wrong Turn |
+| 2 Operating Systems & CLI | Behind the Desktop, Small User Big Dream, boss: The Computer in the Basement |
 | 3 Threat Landscape | Who Is Attacking?, Follow the Attack, Which Hole First?, boss: The Long Weekend |
 | 4 The Human Factor | The Inbox, A Familiar Voice, boss: The Friday Payment |
 | 5 Identity & Access | Passwords Under Attack, Proof and Permission, boss: The Borrowed Identity |
 | 6 Cryptography | Secrets and Fingerprints, Signed and Sealed, boss: The Poisoned Update |
+| 7 Recon & OSINT | Seen from Outside, Knocking on Doors, boss: The File on Torvane |
 | 8 Web Attacks | Broken Access Control, The Talkative Database, A Comment That Acts, boss: Launch Day |
+| 9 APIs & Mobile Apps | The Talkative Interface, The Phone in Your Pocket, boss: Ten Thousand Vouchers |
 | 11 Malware & Ransomware | The Uninvited Program, Locked Out, boss: The Ransom Note |
 | 13 Penetration Testing Process | Written Permission, Reading the Report, boss: Out of Bounds |
+| 14 Network & Endpoint Defense | The Gatekeeper, The Last Line, boss: The Merger |
+| 15 Security Operations | Reading the Traces, Too Many Alarms, boss: Night Shift |
+| 16 Incident Response & Recovery | The First Hours, Back on Your Feet, boss: The Crisis Room |
+| 17 Vulnerability & Patch Management | The Endless List, A Letter from a Stranger, boss: Day Zero |
+| 18 Secure Development | Think Before You Build, Ingredients, boss: Release Day |
+| 19 Cloud & Container Security | Someone Else’s Computer, Boxes in Boxes, boss: The 41000 Euro Weekend |
+| 20 Governance, Risk & Compliance | What Could Go Wrong, Which Rules Apply?, boss: Ten Minutes with the Board |
+| 21 AI Security | The Obedient Assistant, An Agent with Keys, boss: The Helpful Chatbot |
+| 22 OT & IoT Security | Machines First, Zones and Conduits, boss: Line 3 Stops |
+| 23 Capstone: One Complete Incident | The First Email, boss: The Report |
 
-The learning path shows all 22 planned modules in four tiers. Modules without levels are marked “Coming soon”.
+The learning path has four tiers with 22 modules, and a finale with one complete incident. Modules 10 (Network Attacks) and 12 (Privilege Escalation & Lateral Movement) have no levels yet and are marked “Coming soon”.
 
 Each level has five phases: briefing, attack, understand, defend, decide. Hints and mistakes cost points, and only your best score counts.
 
@@ -50,7 +63,7 @@ npm run dev
 
 ## Ranks
 
-Points from levels and case quizzes move you up seven hacking tiers: Bronze, Silver, Gold, Platinum, Diamond, Obsidian and Sovereign. The ring around the icon shows how far the next one is. The highest tiers need more points than the current levels offer.
+Points from levels and case quizzes move you up seven hacking tiers: Bronze, Silver, Gold, Platinum, Diamond, Obsidian and Sovereign. The ring around the icon shows how far the next one is.
 
 ## Real attacks
 

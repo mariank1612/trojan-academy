@@ -50,7 +50,7 @@ export function InputLab({ config, solved, onSolve }: { config: InputLabConfig }
       <GoalList goals={config.goals} done={done} />
       <Panel title={config.host}>
         <div className="space-y-5 p-3">
-          {pick('Server version', config.versions, version.id, setVersionId)}
+          {pick(config.versionLabel ?? 'Server version', config.versions, version.id, setVersionId)}
           {pick(config.field, config.inputs.map((i) => ({ id: i.id, label: i.label, code: i.value })), input.id, setInputId)}
           <div>
             <p className="mb-2 font-mono text-xs text-ash">{version.caption}</p>

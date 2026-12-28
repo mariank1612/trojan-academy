@@ -2,7 +2,7 @@
  * The pretend servers behind the simulations. Pure functions on in-memory data:
  * nothing here can reach a network.
  */
-import type { AccessRuleId, NetworkMapConfig, PortalRecord, RequestBuilderConfig, Route } from '../engine/types'
+import type { AccessRuleId, BudgetConfig, NetworkMapConfig, PortalRecord, RequestBuilderConfig, Route, RuleLabConfig } from '../engine/types'
 
 export interface SimResponse {
   status: number
@@ -111,4 +111,20 @@ export function judgeNetwork(config: NetworkMapConfig, closed: string[]) {
     lost: config.protect.filter((id) => reached.includes(id)),
     broken: config.links.filter((l) => l.needed && closed.includes(l.id)),
   }
+}
+
+// --- Rule lab --------------------------------------------------------------------
+
+/** A case passes if at least one active rule allows it. Returns the cases that went wrong. */
+export function judgeRules(config: RuleLabConfig, active: string[]) {
+  const allowed = new Set(config.rules.filter((r) => active.includes(r.id)).flatMap((r) => r.allows))
+  return config.cases.map((c) => ({ ...c, passes: allowed.has(c.id), right: allowed.has(c.id) === c.wanted }))
+}
+
+// --- Budget ------------------------------------------------------------------------
+
+export function judgeBudget(config: BudgetConfig, chosen: string[]) {
+  const picked = config.measures.filter((m) => chosen.includes(m.id))
+  const covered = new Set(picked.flatMap((m) => m.covers))
+  return { cost: picked.reduce((sum, m) => sum + m.cost, 0), open: config.risks.filter((r) => !covered.has(r.id)) }
 }
