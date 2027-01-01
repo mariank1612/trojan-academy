@@ -10,6 +10,7 @@ import { PathScreen } from './screens/PathScreen'
 import { ReviewScreen } from './screens/ReviewScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { SkillsScreen } from './screens/SkillsScreen'
+import { StatisticsScreen } from './screens/StatisticsScreen'
 import { useEffects, useHashRoute, useProgress } from './ui/storage'
 import { useSync } from './ui/sync'
 import { RankBadge, tierName } from './ui/RankBadge'
@@ -18,6 +19,7 @@ import { TermTipProvider } from './ui/TermTip'
 const NAV = [
   { route: '', label: 'Path' },
   { route: 'cases', label: 'Cases' },
+  { route: 'statistics', label: 'Statistics' },
   { route: 'skills', label: 'Skills' },
   { route: 'glossary', label: 'Cards' },
   { route: 'settings', label: 'Settings' },
@@ -40,7 +42,8 @@ export function App() {
   else if (page === 'cases') {
     const attack = cases.find((c) => c.id === param)
     screen = attack ? <CaseScreen key={attack.id} attack={attack} progress={progress} setProgress={setProgress} /> : <CasesScreen progress={progress} />
-  } else if (page === 'skills') screen = <SkillsScreen progress={progress} />
+  } else if (page === 'statistics') screen = <StatisticsScreen />
+  else if (page === 'skills') screen = <SkillsScreen progress={progress} />
   else if (page === 'glossary') screen = <GlossaryScreen progress={progress} />
   else if (page === 'review') screen = <ReviewScreen progress={progress} setProgress={setProgress} />
   else if (page === 'settings' || page === 'sync')
@@ -62,13 +65,13 @@ export function App() {
               {points} pts, {saved ? 'saved' : 'not saved'}
             </span>
           </a>
-          <nav aria-label="Main" className="-mx-2 flex w-full sm:mx-0 sm:w-auto">
+          <nav aria-label="Main" className="-mx-1 flex w-full justify-between sm:mx-0 sm:w-auto">
             {NAV.map((item) => {
               const current = (level || page === 'review' ? '' : page === 'sync' ? 'settings' : (page ?? '')) === item.route
               return (
                 <a
                   key={item.route} href={`#/${item.route}`} aria-current={current ? 'page' : undefined}
-                  className={`flex min-h-11 items-center px-2 font-mono text-sm sm:px-3 ${current ? 'text-bone underline decoration-signal decoration-2 underline-offset-8' : 'text-ash hover:text-bone'}`}
+                  className={`flex min-h-11 items-center px-1 font-mono text-xs sm:px-3 sm:text-sm ${current ? 'text-bone underline decoration-signal decoration-2 underline-offset-8' : 'text-ash hover:text-bone'}`}
                 >
                   {item.label}
                 </a>

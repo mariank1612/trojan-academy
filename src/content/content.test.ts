@@ -3,6 +3,7 @@ import { termsIn } from '../engine/text'
 import { PHASES } from '../engine/types'
 import { ACCESS_CASES, answerRequest, crackSeconds, duration, applyRule, goalMet, judgeBudget, judgeNetwork, judgeRules, rulePasses, vulnerablePortal } from '../sims/servers'
 import { cases } from './cases'
+import { keyFigures, statisticSources, topics } from './statistics'
 import { tiers } from './curriculum'
 import { glossary } from './glossary'
 import { levels } from './levels'
@@ -212,5 +213,35 @@ describe('simulated servers', () => {
   it('refuses every unwanted request once the fix is in place', () => {
     for (const c of ACCESS_CASES) expect(applyRule('owner-or-support', c) === 200).toBe(c.allowed)
     expect(rulePasses('login-only')).toBe(false)
+  })
+})
+
+describe('statistics', () => {
+  const charts = topics.flatMap((t) => t.charts)
+  const records = topics.flatMap((t) => t.records ?? [])
+
+  it('name a known source for every figure and use every source', () => {
+    const known = statisticSources.map((s) => s.id)
+    const cited = [...keyFigures, ...charts, ...records].map((x) => x.sources)
+    for (const ids of cited) expect(ids.length).toBeGreaterThan(0)
+    expect(unique(known)).toBe(true)
+    expect([...new Set(cited.flat())].sort()).toEqual([...known].sort())
+  })
+  it('have unique ids, bars that fit and labels that match their value', () => {
+    expect(unique([...topics, ...charts].map((x) => x.id))).toBe(true)
+    for (const c of charts) {
+      expect(unique(c.bars.map((b) => b.label))).toBe(true)
+      for (const b of c.bars) {
+        expect(b.value).toBeGreaterThan(0)
+        expect(b.value).toBeLessThanOrEqual(c.max)
+        expect(Math.abs(Number(b.shown.replace(/[^0-9.]/g, '')) - b.value)).toBeLessThan(0.051)
+        if (b.shown.endsWith('%')) expect(c.max).toBe(100)
+      }
+    }
+  })
+  it('link only to cases and terms that exist', () => {
+    const terms = glossary.map((g) => g.id)
+    for (const id of termsIn([keyFigures, topics])) expect(terms).toContain(id)
+    for (const r of records) if (r.caseId) expect(cases.map((c) => c.id)).toContain(r.caseId)
   })
 })

@@ -67,6 +67,10 @@ Points from levels and case quizzes move you up seven hacking tiers: Bronze, Sil
 
 The Cases section covers real incidents: type of attack, damage, response, ransom and what would have helped. A short quiz comes first, then the full case opens. Every statement links to its source. Unconfirmed reports and our own judgement are marked as such.
 
+## Statistics
+
+Where attacks come from, who is hit, how attackers get in and what it costs. The figures come from published reports such as Verizon DBIR, ENISA Threat Landscape and the FBI Internet Crime Report. Each chart links to its source and says what it does not show. The data is in `src/content/statistics.ts`.
+
 ## Your progress
 
 The game saves to your browser's local storage after every step. Browsers keep saves per address, so always open the game at the same one (`http://localhost:5173` by default). Under Settings you can save your progress to a file and load it again.
