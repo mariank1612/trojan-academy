@@ -33,7 +33,7 @@ Everything runs in your browser. There is no account and no tracking. The only s
 | 22 OT & IoT Security | Machines First, Zones and Conduits, boss: Line 3 Stops |
 | 23 Capstone: One Complete Incident | The First Email, boss: The Report |
 
-The learning path has four tiers with 22 modules, and a finale with one complete incident. Modules 10 (Network Attacks) and 12 (Privilege Escalation & Lateral Movement) have no levels yet and are marked “Coming soon”.
+The learning path has four tiers with 20 modules, and a finale with one complete incident. The numbers 10 and 12 are not used.
 
 Each level has five phases: briefing, attack, understand, defend, decide. Hints and mistakes cost points, and only your best score counts.
 

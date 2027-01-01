@@ -2,6 +2,7 @@ import type { Tier } from '../engine/types'
 
 export const COMPANY = 'Torvane Works'
 
+/** Numbers 10 and 12 are unused. The others keep theirs, because level ids and saved progress depend on them. */
 export const tiers: Tier[] = [
   {
     id: 1,
@@ -22,9 +23,7 @@ export const tiers: Tier[] = [
       { id: 7, track: 'deep-dive', title: 'Recon & OSINT', topics: 'Gathering information, scanning' },
       { id: 8, track: 'core', title: 'Web Attacks', topics: 'OWASP Top 10:2025, access control, injection, XSS' },
       { id: 9, track: 'deep-dive', title: 'APIs & Mobile Apps', topics: 'API flaws, mobile risks' },
-      { id: 10, track: 'deep-dive', title: 'Network Attacks', topics: 'Man-in-the-middle, sniffing, DoS, Wi-Fi' },
       { id: 11, track: 'core', title: 'Malware & Ransomware', topics: 'Types, spread, extortion' },
-      { id: 12, track: 'deep-dive', title: 'Privilege Escalation & Lateral Movement', topics: 'From one account to the whole network' },
       { id: 13, track: 'core', title: 'Penetration Testing Process', topics: 'Scope, permission, rules, reporting' },
     ],
   },

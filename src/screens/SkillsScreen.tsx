@@ -39,13 +39,12 @@ export function SkillsScreen({ progress }: { progress: Progress }) {
       </ol>
       <h2 className="mt-14 text-xl font-semibold">Skills</h2>
       <p className="mt-3 max-w-[60ch] text-ash">
-        What you have covered in each tier. Tiers with missing modules say so, so a full bar never means you know everything.
+        What you have covered in each tier. A full bar means you finished the levels here, not that you know everything.
       </p>
       <div className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
         {tiers.map((tier) => {
           const own = levels.filter((l) => tier.modules.some((m) => m.id === l.moduleId))
           const done = own.filter((l) => progress.best[l.id] !== undefined)
-          const started = tier.modules.filter((m) => own.some((l) => l.moduleId === m.id)).length
           const average = done.length
             ? Math.round(done.reduce((sum, l) => sum + (progress.best[l.id] ?? 0), 0) / done.length)
             : undefined
@@ -59,8 +58,7 @@ export function SkillsScreen({ progress }: { progress: Progress }) {
               </h3>
               <div className="mt-3"><Bar value={done.length} max={own.length} label={`${tier.title}: finished levels`} /></div>
               <p className="mt-3 text-sm text-ash">
-                {average === undefined ? 'No score yet.' : `Average score ${average}.`}{' '}
-                {started} of {tier.modules.length} modules have playable levels.
+                {average === undefined ? 'No score yet.' : `Average score ${average}.`}
               </p>
             </section>
           )

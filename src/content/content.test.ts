@@ -12,9 +12,10 @@ import { sources } from './sources'
 const unique = (ids: string[]) => new Set(ids).size === ids.length
 const subsets = (ids: string[]) => Array.from({ length: 2 ** ids.length }, (_, n) => ids.filter((_, i) => n & (1 << i)))
 
-it('has 22 modules and a finale, and levels only use known modules and earlier levels', () => {
+it('has 20 modules and a finale, all with a boss level, and levels only use known modules and earlier levels', () => {
   const modules = tiers.flatMap((t) => t.modules.map((m) => m.id))
-  expect(modules).toEqual(Array.from({ length: 23 }, (_, i) => i + 1))
+  expect(modules).toEqual(Array.from({ length: 23 }, (_, i) => i + 1).filter((id) => id !== 10 && id !== 12))
+  for (const id of modules) expect(levels.some((l) => l.moduleId === id && l.boss)).toBe(true)
   levels.forEach((level, i) => {
     expect(modules).toContain(level.moduleId)
     const earlier = levels.slice(0, i).map((l) => l.id)
